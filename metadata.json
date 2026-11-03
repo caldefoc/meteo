@@ -1,0 +1,7 @@
+{
+  "name": "SkyCast Android Weather",
+  "description": "A feature-rich weather dashboard using Open-Meteo API with location search, charts, maps, and customizable settings in a sleek Android-inspired design.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
