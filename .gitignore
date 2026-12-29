@@ -20,6 +20,7 @@ dist-ssr
 # Signing material - never commit these, they stay local/backed up elsewhere
 *.jks
 *.keystore
+android/keystore.properties
 
 # Editor directories and files
 .vscode/*

@@ -1,47 +1,89 @@
-
 import React from 'react';
-import { 
-  Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, CloudDrizzle 
+import {
+  Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, CloudDrizzle,
 } from 'lucide-react';
 
-// Returns interpretation based on code and whether it is day or night
-export const getInterpretation = (code: number, isDay: boolean) => {
-  const map: Record<number, { label: string; icon: (isDay: boolean) => React.ReactNode }> = {
-    0: { 
-      label: 'Clear sky', 
-      icon: (isDay) => isDay ? <Sun className="text-yellow-400" /> : <Moon className="text-blue-300" /> 
-    },
-    1: { 
-      label: 'Mainly clear', 
-      icon: (isDay) => isDay ? <Sun className="text-yellow-300" /> : <Moon className="text-blue-200" /> 
-    },
-    2: { 
-      label: 'Partly cloudy', 
-      icon: (isDay) => isDay ? <Cloud className="text-gray-400" /> : <Cloud className="text-slate-500" /> 
-    },
-    3: { 
-      label: 'Overcast', 
-      icon: () => <Cloud className="text-gray-500" /> 
-    },
-    45: { label: 'Fog', icon: () => <CloudFog className="text-gray-300" /> },
-    48: { label: 'Rime fog', icon: () => <CloudFog className="text-gray-400" /> },
-    51: { label: 'Light drizzle', icon: () => <CloudDrizzle className="text-blue-300" /> },
-    53: { label: 'Moderate drizzle', icon: () => <CloudDrizzle className="text-blue-400" /> },
-    55: { label: 'Dense drizzle', icon: () => <CloudDrizzle className="text-blue-500" /> },
-    61: { label: 'Slight rain', icon: () => <CloudRain className="text-blue-400" /> },
-    63: { label: 'Moderate rain', icon: () => <CloudRain className="text-blue-500" /> },
-    65: { label: 'Heavy rain', icon: () => <CloudRain className="text-blue-600" /> },
-    71: { label: 'Slight snow', icon: () => <CloudSnow className="text-blue-100" /> },
-    73: { label: 'Moderate snow', icon: () => <CloudSnow className="text-blue-200" /> },
-    75: { label: 'Heavy snow', icon: () => <CloudSnow className="text-blue-300" /> },
-    95: { label: 'Thunderstorm', icon: () => <CloudLightning className="text-purple-500" /> },
-  };
+interface WmoEntry {
+  label: string;
+  icon: (isDay: boolean) => React.ReactNode;
+}
 
-  const entry = map[code] || map[0];
-  return {
-    label: entry.label,
-    icon: entry.icon(isDay)
-  };
+const clearSky: WmoEntry = {
+  label: 'Clear sky',
+  icon: (isDay) => isDay ? <Sun className="text-yellow-400" /> : <Moon className="text-blue-300" />,
+};
+
+const mainlyClear: WmoEntry = {
+  label: 'Mainly clear',
+  icon: (isDay) => isDay ? <Sun className="text-yellow-300" /> : <Moon className="text-blue-200" />,
+};
+
+const partlyCloudy: WmoEntry = {
+  label: 'Partly cloudy',
+  icon: (isDay) => <Cloud className={isDay ? 'text-gray-400' : 'text-slate-500'} />,
+};
+
+const snow = (label: string, tone: string): WmoEntry => ({
+  label,
+  icon: () => <CloudSnow className={tone} />,
+});
+
+const rain = (label: string, tone: string): WmoEntry => ({
+  label,
+  icon: () => <CloudRain className={tone} />,
+});
+
+const drizzle = (label: string, tone: string): WmoEntry => ({
+  label,
+  icon: () => <CloudDrizzle className={tone} />,
+});
+
+const freezing = (label: string, tone: string): WmoEntry => ({
+  label,
+  icon: () => <CloudRain className={tone} />,
+});
+
+const thunderstorm = (label: string, tone: string): WmoEntry => ({
+  label,
+  icon: () => <CloudLightning className={tone} />,
+});
+
+const WMO: Record<number, WmoEntry> = {
+  0: clearSky,
+  1: mainlyClear,
+  2: partlyCloudy,
+  3: { label: 'Overcast', icon: () => <Cloud className="text-gray-500" /> },
+  45: { label: 'Fog', icon: () => <CloudFog className="text-gray-300" /> },
+  48: { label: 'Depositing rime fog', icon: () => <CloudFog className="text-gray-400" /> },
+  51: drizzle('Light drizzle', 'text-blue-300'),
+  53: drizzle('Moderate drizzle', 'text-blue-400'),
+  55: drizzle('Dense drizzle', 'text-blue-500'),
+  56: drizzle('Light freezing drizzle', 'text-cyan-300'),
+  57: drizzle('Dense freezing drizzle', 'text-cyan-400'),
+  61: rain('Slight rain', 'text-blue-400'),
+  63: rain('Moderate rain', 'text-blue-500'),
+  65: rain('Heavy rain', 'text-blue-600'),
+  66: freezing('Light freezing rain', 'text-cyan-400'),
+  67: freezing('Heavy freezing rain', 'text-cyan-500'),
+  71: snow('Slight snow', 'text-blue-300'),
+  73: snow('Moderate snow', 'text-blue-400'),
+  75: snow('Heavy snow', 'text-blue-500'),
+  77: snow('Snow grains', 'text-blue-300'),
+  80: rain('Slight rain showers', 'text-blue-400'),
+  81: rain('Moderate rain showers', 'text-blue-500'),
+  82: rain('Violent rain showers', 'text-blue-600'),
+  85: snow('Slight snow showers', 'text-blue-400'),
+  86: snow('Heavy snow showers', 'text-blue-500'),
+  95: thunderstorm('Thunderstorm', 'text-purple-500'),
+  96: thunderstorm('Thunderstorm with slight hail', 'text-purple-600'),
+  99: thunderstorm('Thunderstorm with heavy hail', 'text-purple-700'),
+};
+
+const UNKNOWN: WmoEntry = { label: 'Unknown', icon: () => <Cloud className="text-gray-300" /> };
+
+export const getInterpretation = (code: number, isDay: boolean) => {
+  const entry = WMO[code] ?? UNKNOWN;
+  return { label: entry.label, icon: entry.icon(isDay) };
 };
 
 export const HELP_TEXTS: Record<string, string> = {
@@ -72,7 +114,6 @@ export const HELP_TEXTS: Record<string, string> = {
   "Soil Moisture": "The water content within soil layers, vital for plant growth and runoff prediction.",
   "Daylight": "The total time between sunrise and sunset.",
   "Exposure": "The actual duration of direct sunshine reaching the ground during the day.",
-  "Freezing Height": "The vertical height above sea level where the air temperature drops to freezing."
 };
 
 export const DEFAULT_SETTINGS = {
