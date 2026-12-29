@@ -101,5 +101,9 @@ Being honest about what this is: a proof of concept, not a production app.
 - **One location at a time.** Each search replaces the last; only the most recent one is remembered.
 - **No caching or offline behaviour.** Every view is a live request; with no connection the app shows an error, not stale data.
 - **No tests, no lint config, no CI.** Type-checking is enforced by the build, but there is no test runner or linter.
-- **No store presence.** Release signing is configured locally (see "Release builds"), but a Play Store listing, screenshots and a privacy policy haven't been done. The `applicationId` is still the placeholder `com.meteo.app`.
+- **No store presence.** Release signing is configured locally (see "Release builds"), but a Play Store listing, screenshots and a privacy policy haven't been done. Distribution is via GitHub releases (installable with Obtainium).
 - **The map is a pin, not a weather layer.** It shows where you are looking, not radar or cloud cover.
+
+## Licence
+
+GPL-3.0-only — see [LICENSE](LICENSE).

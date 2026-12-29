@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Meteo</string>
     <string name="title_activity_main">Meteo</string>
-    <string name="package_name">com.meteo.app</string>
-    <string name="custom_url_scheme">com.meteo.app</string>
+    <string name="package_name">com.caldefoc.meteo</string>
+    <string name="custom_url_scheme">com.caldefoc.meteo</string>
 </resources>

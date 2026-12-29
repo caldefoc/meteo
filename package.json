@@ -33,5 +33,5 @@
     "vite": "^6.4.1"
   },
   "description": "A weather dashboard for Android built with React, Capacitor and the Open-Meteo API.",
-  "license": "ISC"
+  "license": "GPL-3.0-only"
 }

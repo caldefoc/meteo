@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.meteo.app',
+  appId: 'com.caldefoc.meteo',
   appName: 'Meteo',
   webDir: 'dist'
 };

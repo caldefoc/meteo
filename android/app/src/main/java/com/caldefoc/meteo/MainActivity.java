@@ -1,4 +1,4 @@
-package com.meteo.app;
+package com.caldefoc.meteo;
 
 import com.getcapacitor.BridgeActivity;
 

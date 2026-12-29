@@ -10,10 +10,10 @@ if (keystorePropertiesFile.exists()) {
 def hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
-    namespace = "com.meteo.app"
+    namespace = "com.caldefoc.meteo"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.meteo.app"
+        applicationId "com.caldefoc.meteo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
