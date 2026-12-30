@@ -2,8 +2,6 @@
 
 A weather app for Android built with React and Capacitor. Search for any place in the world, or use your device's location, and get current conditions, an hourly timeline, a multi-day outlook and a detailed meteorological breakdown — all sourced from the free Open-Meteo API, with no API key and no account required.
 
-![Meteo home screen in dark mode](docs/screenshots/dark-hero.png)
-
 ## Features
 
 - **Place search** — start typing a place name and Meteo queries Open-Meteo's geocoder for up to five matches, showing country and region for each. Input is debounced and stale responses are discarded, so fast typing never produces mismatched results.
@@ -23,14 +21,20 @@ A weather app for Android built with React and Capacitor. Search for any place i
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Home screen, light theme](docs/screenshots/light-top.png) | ![Current conditions, dark theme](docs/screenshots/dark-hero.png) |
-| Home screen with search, forecast range and map | Current conditions |
-| ![Hourly timeline and daily outlook, light theme](docs/screenshots/light-outlook.png) | ![Hourly timeline and daily outlook, dark theme](docs/screenshots/dark-outlook.png) |
-| Hourly timeline and daily outlook | Hourly timeline and daily outlook |
-| ![Key metrics grid](docs/screenshots/dark-metrics.png) | ![Settings panel](docs/screenshots/settings.png) |
-| Key metrics | Settings |
+Click any screenshot to open it at full size.
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/light-top.png"><img src="docs/screenshots/light-top.png" width="180" alt="Home screen, light theme"></a><br><sub>Home screen · light</sub></td>
+    <td align="center"><a href="docs/screenshots/dark-hero.png"><img src="docs/screenshots/dark-hero.png" width="180" alt="Current conditions, dark theme"></a><br><sub>Current conditions · dark</sub></td>
+    <td align="center"><a href="docs/screenshots/light-outlook.png"><img src="docs/screenshots/light-outlook.png" width="180" alt="Hourly timeline and daily outlook, light theme"></a><br><sub>Hourly timeline &amp; outlook · light</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/dark-outlook.png"><img src="docs/screenshots/dark-outlook.png" width="180" alt="Hourly timeline and daily outlook, dark theme"></a><br><sub>Hourly timeline &amp; outlook · dark</sub></td>
+    <td align="center"><a href="docs/screenshots/dark-metrics.png"><img src="docs/screenshots/dark-metrics.png" width="180" alt="Key metrics grid"></a><br><sub>Key metrics</sub></td>
+    <td align="center"><a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="180" alt="Settings panel"></a><br><sub>Settings</sub></td>
+  </tr>
+</table>
 
 ## Tech stack
 
