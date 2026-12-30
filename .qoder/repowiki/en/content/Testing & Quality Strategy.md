@@ -6,31 +6,45 @@
 - [tsconfig.json](file://tsconfig.json)
 - [units.ts](file://units.ts)
 - [constants.tsx](file://constants.tsx)
+- [storage.ts](file://storage.ts)
 - [types.ts](file://types.ts)
 - [services/weather.ts](file://services/weather.ts)
 - [App.tsx](file://App.tsx)
 - [components/WeatherDashboard.tsx](file://components/WeatherDashboard.tsx)
 - [components/Settings.tsx](file://components/Settings.tsx)
+- [components/MapView.tsx](file://components/MapView.tsx)
 - [vite.config.ts](file://vite.config.ts)
+- [tests/setup.ts](file://tests/setup.ts)
+- [tests/fixtures.ts](file://tests/fixtures.ts)
+- [tests/storage.test.ts](file://tests/storage.test.ts)
+- [tests/constants.test.tsx](file://tests/constants.test.tsx)
+- [tests/units.test.ts](file://tests/units.test.ts)
+- [tests/weather-service.test.ts](file://tests/weather-service.test.ts)
+- [tests/components/MapView.test.tsx](file://tests/components/MapView.test.tsx)
+- [tests/components/Settings.test.tsx](file://tests/components/Settings.test.tsx)
+- [tests/components/WeatherDashboard.test.tsx](file://tests/components/WeatherDashboard.test.tsx)
+- [tests/app.test.tsx](file://tests/app.test.tsx)
 </cite>
 
 ## Table of Contents
 1. Introduction
 2. Project Structure
 3. Current Automated Quality Gate
-4. Testable Surface Available Today
-5. Recommended Additions
-6. Architecture Overview
-7. Detailed Component Analysis
-8. Dependency Analysis
-9. Performance Considerations
-10. Troubleshooting Guide
-11. Conclusion
+4. Vitest Suite and Test Harness
+5. Storage Tests
+6. Constant and Unit Tests
+7. Service Layer Tests
+8. Component Integration Tests
+9. Architecture Overview
+10. Dependency Analysis
+11. Performance Considerations
+12. Troubleshooting Guide
+13. Conclusion
 
 ## Introduction
-This document describes the testing and quality strategy for the Meteo project as it stands, and proposes a practical expansion path. The current quality gate is TypeScript checking only: `tsc --noEmit` enforces type safety through strict mode, but there is no linter, no dedicated test runner, and no CI gate beyond the build script. Despite this, the codebase already exposes a clear testing surface through pure formatting functions and deterministic data mappings.
+This document describes the testing and quality strategy for the Meteo project as it stands, and explains how the Vitest suite is organized. The project currently has TypeScript checking enforced through `tsc --noEmit`, an ESLint step, and a 51-test Vitest suite that covers storage persistence, formatting functions, deterministic constant mappings, network service behavior, UI components, and full application flows. The automated gate runs on top of Vite and React tooling.
 
-The recommended approach is to add ESLint for unused-variable enforcement beyond TypeScript’s own rules, add Vitest or Jest for unit tests, wire `npm run typecheck` into a pull request check, and focus initial tests on side-effect-free formatting and constant mappings while deliberately separating network calls behind services.
+The recommended approach beyond the existing baseline is to keep TypeScript as the foundation, add ESLint for unused-variable enforcement beyond TypeScript's own rules, grow the Vitest suite toward branch-level coverage, wire `npm run typecheck` into a pull request check, and continue isolating side effects behind services. The codebase already makes much of this possible: a pure formatting layer, service-only networking, predictable localStorage keys, a shared test fixture factory, and a vitest setup file that configures globals and cleanup.
 
 ## Project Structure
 The application separates concerns into a small set of modules rather than one large component tree:
@@ -40,23 +54,29 @@ The application separates concerns into a small set of modules rather than one l
 - A formatting layer converts raw numeric weather values into units and rounded labels.
 - Constants hold deterministic WMO weather descriptions, help text, and default settings.
 - UI components depend on types, constants, and the formatting layer; only `App.tsx` and service callers invoke networking.
+- All tests live under `tests/`, with a common setup file, reusable fixtures, storage and logic tests at the root, and per-component tests grouped inside `tests/components/`.
 
 ```mermaid
 graph TB
   App["App.tsx"]
   Dashboard["components/WeatherDashboard.tsx"]
   Settings["components/Settings.tsx"]
+  MapView["components/MapView.tsx"]
   Services["services/weather.ts"]
   Units["units.ts"]
   Constants["constants.tsx"]
+  Storage["storage.ts"]
   Types["types.ts"]
 
   App --> Services
+  App --> Storage
   App --> Constants
   Dashboard --> Units
   Dashboard --> Constants
   Dashboard --> Types
   Settings --> Types
+  Settings --> Constants
+  MapView --> Constants
   Services --> Types
   Services -.->|"HTTP"| OpenMeteo["Open-Meteo API"]
 ```
@@ -65,132 +85,211 @@ graph TB
 - [App.tsx](file://App.tsx)
 - [components/WeatherDashboard.tsx](file://components/WeatherDashboard.tsx)
 - [components/Settings.tsx](file://components/Settings.tsx)
+- [components/MapView.tsx](file://components/MapView.tsx)
 - [services/weather.ts](file://services/weather.ts)
 - [units.ts](file://units.ts)
 - [constants.tsx](file://constants.tsx)
+- [storage.ts](file://storage.ts)
 - [types.ts](file://types.ts)
 
 **Section sources**
-- [package.json:1-37](file://package.json#L1-L37)
+- [package.json:1-45](file://package.json#L1-L45)
 - [types.ts:1-84](file://types.ts#L1-L84)
 - [services/weather.ts:1-88](file://services/weather.ts#L1-L88)
 - [units.ts:1-27](file://units.ts#L1-L27)
 - [constants.tsx:1-132](file://constants.tsx#L1-L132)
+- [storage.ts](file://storage.ts)
 
 ## Current Automated Quality Gate
-Today, automated checks come from the scripts declared in `package.json`:
+Automated checks come from the scripts declared in `package.json`:
 
 | Script | Command | Purpose |
 |---|---|---|
 | `typecheck` | `tsc --noEmit` | Type-checks without emitting output files. |
 | `build` | `tsc --noEmit && vite build` | Runs type checking first, then builds the Vite bundle. |
+| `test` | `vitest run` | Executes the full Vitest suite once. |
+| `test:watch` | `vitest` | Runs Vitest in watch mode during development. |
 | `dev` | `vite` | Starts the development server. |
 | `preview` | `vite preview` | Serves the built output locally. |
 | `android:sync` | `npm run build && cap sync android` | Rebuilds JavaScript assets and synchronizes with Capacitor. |
 | `android:open` | `cap open android` | Opens the Android project. |
 
-Two aspects make the current gate strong relative to its simplicity:
+Two aspects make the current gate strong relative to its original simplicity:
 
 - `tsconfig.json` enables strict mode, isolated modules, forced module detection, unused local variables, and unused parameters. This prevents accidental runtime errors caused by null references, implicit any assumptions, and loose type handling.
-- The `build` script fails fast if `tsc --noEmit` fails. Any developer who runs `npm run build`, `npm run android:sync`, or a similar automation pipeline will see type errors before assets reach production.
+- The `build` script fails fast if `tsc --noEmit` fails. Any developer who runs `npm run build`, `npm run test`, or a similar automation pipeline will see type errors before assets reach production.
 
-However, the gate has deliberate gaps:
+The gate now also executes a substantial behavioral test suite:
 
-- There is no ESLint step, so dead imports, unreachable logic, and subtle style inconsistencies will not fail the build.
-- There is no unit or integration test runner.
-- There is no continuous integration entry point; the scripts themselves can be run anywhere and do not automatically enforce anything in an upstream repository workflow.
+| Area | Primary source | Coverage focus |
+|---|---|---|
+| Test harness | `tests/setup.ts` | Jest-dom matchers, React Testing Library setup, DOM cleanup. |
+| Fixtures | `tests/fixtures.ts` | Shared weather model and app-settings builders. |
+| Persistence | `tests/storage.test.ts` | `loadSettings`, `loadLastLocation`, `saveJson`, and key names. |
+| Constants | `tests/constants.test.tsx` | Every documented WMO code, fallback label, icon day/night swap, and `HELP_TEXTS` shape. |
+| Formatting | `tests/units.test.ts` | Both unit systems and rounding behavior for every formatter. |
+| Network service | `tests/weather-service.test.ts` | URL construction, error surfaces, timeout, and abort signals. |
+| Components | `tests/components/*.tsx` | Rendering, user interaction, display toggles, and dialog behavior. |
+| Application | `tests/app.test.tsx` | Launch restoration, search, retry, debounce, settings dialog. |
 
-The practical consequence is that correctness currently depends on human discipline plus TypeScript, not on verified behavior.
+Deliberate gaps remain, but they are now measurable rather than invisible:
+
+- There may still be no formal CI entry point unless one is added outside this repository.
+- No mocking utilities exist beyond direct use of `vi.fn`, `vi.stubGlobal`, `vi.mock`, and manual factories.
+- Error-surface assertions are present only where specific code paths were explicitly exercised, so remaining branches deserve future tests.
+
+The practical consequence is that correctness now depends on human discipline plus TypeScript, behavioral tests, and the explicit gate commands defined in `package.json`.
 
 **Section sources**
-- [package.json:1-37](file://package.json#L1-L37)
+- [package.json:1-45](file://package.json#L1-L45)
 - [tsconfig.json:1-25](file://tsconfig.json#L1-L25)
 - [vite.config.ts:1-11](file://vite.config.ts#L1-L11)
 
-## Testable Surface Available Today
-Even without a test runner, the codebase contains several natural test targets because they avoid browser state, timers, HTTP I/O, and global mutation.
+## Vitest Suite and Test Harness
+The suite uses Vitest as the runner and `@testing-library/react` together with `@testing-library/jest-dom` for DOM assertions. The runtime dependencies for testing come from `devDependencies`: `vitest`, `jsdom`, `@testing-library/dom`, `@testing-library/jest-dom`, `@testing-library/react`, and `@testing-library/user-event`.
 
-### Pure formatting functions in `units.ts`
-The exported formatting helpers accept straightforward arguments and return numbers:
+### Global setup
+`tests/setup.ts` is executed once per test environment because Vitest picks it up through its configuration context:
 
-| Function | Role | Inputs | Determinism |
-|---|---|---|---|
-| `convert` | Applies unit conversion factor and optional offset with rounding | Value, unit system, multiplier, optional offset | Deterministic for given inputs |
-| `formatTemp` | Converts Celsius input into formatted temperature | Celsius value, unit system | Deterministic |
-| `formatWind` | Converts wind speed between km/h and mph | km/h value, unit system | Deterministic |
-| `formatPrecip` | Converts millimeters toward inches with rounding | mm value, unit system | Deterministic |
-| `formatSnowDepth` | Converts meters into centimeters or inches | meter value, unit system | Deterministic |
+- It imports `@testing-library/jest-dom/vitest`, which registers extended matchers such as `toBeInTheDocument`.
+- It imports `cleanup` from `@testing-library/react`.
+- It registers an `afterEach` hook that calls `cleanup`, ensuring detached elements and handlers created by rendered components do not leak between tests.
 
-These functions are ideal first tests because:
+### Shared fixtures
+`tests/fixtures.ts` provides deterministic data used by most higher-level tests:
 
-- They have zero side effects.
-- Their behavior is fully defined by their parameter list.
-- They round values using simple math, so expected outputs are easy to pin down.
-- They depend only on `types.ts`, not on React, DOM, or networking.
+| Export | Purpose |
+|---|---|
+| `CURRENT_TIME` | A fixed timestamp representing the "current" hour used by dashboard calculations. |
+| `makeWeather(overrides?)` | Builds a complete `WeatherData` object with realistic hourly series, daily summaries, and a configurable `current` block. |
+| `makeSettings(overrides?)` | Deep-merges a partial `AppSettings` over `DEFAULT_SETTINGS`, including the nested `visibleMetrics` object. |
 
-### Deterministic mappings in `constants.tsx`
-Three exported values deserve test coverage once a runner exists:
+The factory derives 72 hourly time slots around a known date and generates a seven-day forecast range. Because these values do not read configuration, the clock, or the network, they produce identical results under repeated runs. `makeSettings` deliberately spreads both the root defaults and the `visibleMetrics` map so that nested toggles can be replaced incrementally.
 
-| Export | Nature | Testability Notes |
-|---|---|---|
-| `getInterpretation` | Maps a WMO code and day flag to label and icon node | Input range and unknown-code fallback can be asserted |
-| `HELP_TEXTS` | Mapping from metric label to human description | Keys and string presence can be validated |
-| `DEFAULT_SETTINGS` | Application default object | Shape, booleans, unit selection, and metrics toggles can be snapshot-checked |
+### Test organization
+Tests are grouped by concern:
 
-Because these exports return fresh objects or nodes derived from plain data, they do not read configuration or environment during import. That makes them easy to require from a Node-based test harness.
+- Root-level tests cover modules with no UI surface: `storage.test.ts`, `constants.test.tsx`, `units.test.ts`, and `weather-service.test.ts`.
+- Component tests live under `tests/components/` and render React trees using the Testing Library.
+- `app.test.tsx` composes the top-level `App` component and exercises cross-cutting behavior including geolocation, search debouncing, persistent storage, fetch coordination, and dialog visibility.
+
+### Running and growing the suite
+Use `npm run test` for a single clean run, or `npm run test:watch` while writing tests. Add new suites next to their target module and reuse `makeWeather` and `makeSettings` rather than duplicating objects. Keep fixture data close to the behavior it supports instead of creating unrelated global fixtures.
 
 **Section sources**
-- [units.ts:1-27](file://units.ts#L1-L27)
-- [types.ts:1-84](file://types.ts#L1-L84)
-- [constants.tsx:1-132](file://constants.tsx#L1-L132)
+- [tests/setup.ts:1-7](file://tests/setup.ts#L1-L7)
+- [tests/fixtures.ts:1-91](file://tests/fixtures.ts#L1-L91)
+- [package.json:1-45](file://package.json#L1-L45)
 
-## Recommended Additions
-The following steps raise the barrier against regression without changing existing UI behavior.
+## Storage Tests
+`tests/storage.test.ts` verifies the persistence helpers exported from `storage.ts` and confirms that stable keys survive unchanged across refactors.
 
-### 1. Keep TypeScript as the foundation
-Do not replace `tsc --noEmit`. Its role should remain fast, offline verification of type safety and structural correctness. Preserve the two commands:
+| Test group | Behavior verified |
+|---|---|
+| `loadSettings` | Returns `DEFAULT_SETTINGS` when nothing is saved, falls back to defaults when JSON is invalid, and merges partial saved data over defaults. |
+| `loadLastLocation` | Restores a fully structured location, returns `null` when nothing is saved, returns `null` on corrupt JSON, and rejects entries missing required fields or containing wrong field types. |
+| `saveJson` | Writes serializable data under the expected key so that a later parse produces the same value. |
 
-- `npm run typecheck` — standalone type checking.
-- `npm run build` — type check followed by asset build.
+The fixture uses `beforeEach` to clear `localStorage` before each test. This keeps the suite deterministic while allowing separate scenarios to pre-load different stored entries. `loadSettings` is tested against the exact `DEFAULT_SETTINGS` object imported from `constants.tsx`, which means changes to defaults automatically become part of the assertion contract.
 
-Adding more type-level guards later, such as narrow domain enums or stricter option records, will continue to pay off cheaply.
+Recommended future additions include branch-level assertions for every `catch` path in `saveJson`, and snapshot-style checks for merged `visibleMetrics` shapes if the metric toggle structure grows. Because the module reads `SETTINGS_KEY` and `LAST_LOCATION_KEY`, adding those constants to the test import list preserves the stability contract directly.
 
-### 2. Add ESLint for unused-variable enforcement and static hygiene
-TypeScript reports unused locals and unused function parameters when those options are enabled, but ESLint can catch additional issues earlier and consistently across contributors. Recommended additions include at least:
+**Section sources**
+- [tests/storage.test.ts:1-59](file://tests/storage.test.ts#L1-L59)
 
-- Unused variable rules.
-- Unused import warnings.
-- Consistent import ordering.
-- Disallowing deprecated APIs where needed.
-- Rules enforcing explicit return types for public-facing functions that will be tested.
+## Constant and Unit Tests
+These two files form the smallest and fastest part of the suite and exercise the pure parts of the application.
 
-ESLint can either be wired into `typecheck`, into `build`, or kept as a separate precommit check. Keeping it separate initially lowers friction while developers adjust.
+### `tests/constants.test.tsx`
+The test enumerates every documented WMO weather code and asserts that `getInterpretation(code, true)` maps to the documented label sequence. It also verifies three additional behaviors:
 
-### 3. Add Vitest or Jest for unit tests
-Vitest is a reasonable choice for a Vite project because it shares configuration and plugin ecosystems. A minimal test plan could cover:
+- An unmapped code such as `1234` returns the `"Unknown"` label.
+- Day versus night affects the chosen Lucide icon, confirmed by asserting `lucide-sun` versus `lucide-moon` class presence on rendered icons.
+- Every expected help key exists in `HELP_TEXTS`, has a string value, and exceeds 20 characters.
 
-- Each `units.ts` formatter for both `metric` and `imperial` unit systems.
-- Edge cases such as negative temperatures, near-zero precipitation, and boundary rounding.
-- `getInterpretation` for known codes, invalid codes, and day versus night flags.
-- `HELP_TEXTS` key shape.
-- `DEFAULT_SETTINGS` structure.
+Because `render` from React Testing Library is used, the icon assertions exercise actual element creation rather than assuming mapping outcomes. This makes the test more expensive than a plain function call but stronger in practice.
 
-A good baseline is to write one assertion per documented contract, then grow the suite as features change. Avoid asserting implementation details such as internal helper names; assert inputs and outputs instead.
+### `tests/units.test.ts`
+The formatting module is covered by focused assertions for each formatter:
 
-### 4. Wire `npm run typecheck` into a PR check
-The most valuable single improvement is making type checking mandatory for merging changes. A GitHub Actions job can run:
+| Formatter | Metrics asserted |
+|---|---|
+| `unitLabels` | Correct Celsius/km/h/mm/cm versus Fahrenheit/mph/in/ch symbols. |
+| `formatTemp` | Rounding to one decimal for metric inputs, and conversion through the freezing and boiling points for imperial. |
+| `formatWind` | Pass-through for km/h, and conversion to mph with boundary zeros. |
+| `formatPrecip` | Metric rounding, and inch conversions at 25.4 mm and 12.7 mm. |
+| `formatSnowDepth` | Meters to centimeters and meters to inches. |
 
-- `npm ci`
-- `npm run typecheck`
-- Optionally `npm run build`
+These tests should remain free of randomness, timers, I/O, and DOM rendering. If a formatter gains additional logic, extend the nearest describe block with a case describing the new rule rather than introducing ad hoc assertions elsewhere.
 
-This gate blocks type regressions without slowing down purely visual changes too early. Once linting and tests are added, those steps can be introduced incrementally alongside it.
+**Section sources**
+- [tests/constants.test.tsx:1-46](file://tests/constants.test.tsx#L1-L46)
+- [tests/units.test.ts:1-61](file://tests/units.test.ts#L1-L61)
 
-### 5. Plan service and persistence tests for the future
-Networking and storage should not live inside components. `services/weather.ts` already isolates HTTP behavior behind `fetchWeather` and `searchLocations`, which makes it possible to mock fetch or rewrite service exports under test later. Similarly, `App.tsx` centralizes localStorage keys, so future tests can stub `localStorage` safely around specific scenarios.
+## Service Layer Tests
+`tests/weather-service.test.ts` validates the HTTP-facing contracts implemented by `fetchWeather` and `searchLocations` while avoiding real network access.
+
+| Scenario | Technique |
+|---|---|
+| Valid forecast request | Stub `fetch` globally and assert the composed URL origin, pathname, query parameters, timezone, and `AbortSignal` instance. |
+| HTTP error response | Resolve `ok: false` with a status and assert the rejected message contains the status. |
+| Request timeout | Use fake timers to advance 15 seconds and assert the `"Request timed out"` rejection. |
+| Caller cancellation | Attach an `AbortController` signal and assert that aborting cancels the pending request. |
+| Location search | Confirm English-language, count-limited queries and empty-result normalization. |
+| Cleanup | `afterEach` clears globals via `vi.unstubAllGlobals`; timer tests use `useFakeTimers`/`useRealTimers`. |
+
+The internal `neverCompletes` mock simulates a promise that only resolves after receiving the abort event, giving the timeout and cancellation paths reliable control. `SearchLocations` is verified both for normal results and for responses lacking a `results` array.
+
+Future improvements should add assertions for malformed response bodies thrown or normalized by the service, and for partially populated coordinate pairs. The existing `ok` helper can be extended with body-shape validation rather than adding fragile inline mocks to each scenario.
+
+**Section sources**
+- [tests/weather-service.test.ts:1-87](file://tests/weather-service.test.ts#L1-L87)
+- [services/weather.ts:1-88](file://services/weather.ts#L1-L88)
+
+## Component Integration Tests
+Component tests verify user-facing contracts while avoiding Tailwind class assertions or fragile markup traversal.
+
+### `tests/components/WeatherDashboard.test.tsx`
+The suite renders a dashboard with a generated weather model and a default settings fixture, then asserts:
+
+- Current conditions, description, and feels-like temperature appear in the hero section.
+- The hourly timeline starts at the current hour and includes day labels.
+- Forecast cards begin with "Today".
+- Always-on metrics are visible, optional metrics respect toggle state, and imperial selection re-renders converted units.
+- Help panels appear on click and disappear on a second click.
+- Display-module toggles show or hide chart, map, and raw-data sections.
+- Full meteorological breakdown categories and derived values render correctly.
+
+The `metricValue` helper selects adjacent sibling text nodes by heading label, keeping assertions semantic rather than structural.
+
+### `tests/components/Settings.test.tsx`
+A small wrapper supplies settings state and exposes selected properties through `data-testid` outputs. Scenarios verify dark-mode switching, unit radio selection, individual metric toggling, and the presence of expected switches and checkboxes. This pattern isolates the Settings component from `App.tsx` while still validating composite behavior.
+
+### `tests/components/MapView.test.tsx`
+The MapView suite asserts the embedded OpenStreetMap URL bounds and marker coordinates, the scroll shield lifecycle, pointer-based interaction handover, and restoration of the shield when the pointer leaves the container. `userEvent` drives primary interactions, while `fireEvent` handles low-level mouse-leave cases that simulate native browser events.
+
+### `tests/app.test.tsx`
+`App` integration tests compose multiple subsystems:
+
+| Flow | Assertion |
+|---|---|
+| Restore last location | A stored location triggers a forecast request using its coordinates. |
+| Empty launch | No stored location shows the worldwide visibility prompt. |
+| Error and recovery | A failed fetch shows an alert and "Try Again"; resuming succeeds. |
+| Typing search | Autocomplete suggestions appear, selection saves a location, and a forecast request follows. |
+| Debounce | Rapid input does not immediately call the geocoder; one call occurs after the pause. |
+| Settings dialog | The dialog opens on button press and closes on the close action. |
+
+`@capacitor/geolocation` is mocked with `vi.mock`, and a single `mockApi` helper intercepts the expected Open-Meteo endpoints without touching production URLs. `beforeEach` restores deterministic storage state, while `afterEach` releases stubbed globals.
+
+**Section sources**
+- [tests/components/WeatherDashboard.test.tsx:1-102](file://tests/components/WeatherDashboard.test.tsx#L1-L102)
+- [tests/components/Settings.test.tsx:1-56](file://tests/components/Settings.test.tsx#L1-L56)
+- [tests/components/MapView.test.tsx:1-45](file://tests/components/MapView.test.tsx#L1-L45)
+- [tests/app.test.tsx:1-122](file://tests/app.test.tsx#L1-L122)
 
 ## Architecture Overview
-The testing strategy aligns with the existing architecture. The goal is to keep logic pure, isolate side effects, and verify contracts.
+The testing strategy aligns with the existing architecture. Logic stays pure where possible, side effects remain confined to services and persistence, and tests verify public contracts rather than internal machinery.
 
 ```mermaid
 flowchart TD
@@ -199,7 +298,7 @@ flowchart TD
   Lint -->|Yes| LintCheck["Run ESLint"]
   LintCheck --> Build["Run npm run build"]
   Build --> UnitTests{"Unit tests present?"}
-  UnitTests -->|Yes| RunTests["Run Vitest or Jest"]
+  UnitTests -->|Yes| RunTests["Run npm run test"]
   UnitTests -->|No| Artifact["Artifact produced"]
   RunTests --> Artifact
   Lint -->|No| Build
@@ -209,161 +308,11 @@ flowchart TD
 ```
 
 **Diagram sources**
-- [package.json:1-37](file://package.json#L1-L37)
+- [package.json:1-45](file://package.json#L1-L45)
 - [tsconfig.json:1-25](file://tsconfig.json#L1-L25)
 
-## Detailed Component Analysis
-
-### Formatting layer in `units.ts`
-The formatting layer is the strongest part of the current testability profile. Every exported formatter takes numeric input plus a unit system and returns rounded output. This is the lowest-risk place to begin automated verification.
-
-```mermaid
-classDiagram
-  class Types {
-    +string units
-    +boolean visibleMetrics
-  }
-
-  class UnitsModule {
-    +unitLabels(units) object
-    +convert(value, units, factor, offset) number
-    +formatTemp(celsius, units) number
-    +formatWind(kmh, units) number
-    +formatPrecip(mm, units) number
-    +formatSnowDepth(meters, units) number
-  }
-
-  Types --> UnitsModule : "referenced"
-```
-
-Test recommendations:
-
-- Cover both `metric` and `imperial` outputs for each formatter.
-- Round-trip typical values such as 0°C, -10°C, and positive temperatures.
-- Verify that metric results pass through unchanged for inputs that are already in target units.
-- Check precision thresholds rather than exact strings when floating-point comparisons are involved.
-
-**Diagram sources**
-- [units.ts:1-27](file://units.ts#L1-L27)
-- [types.ts:1-84](file://types.ts#L1-L84)
-
-**Section sources**
-- [units.ts:1-27](file://units.ts#L1-L27)
-- [types.ts:1-84](file://types.ts#L1-L84)
-
-### Deterministic mappings in `constants.tsx`
-The constants module contains three important exports.
-
-`getInterpretation` maps a numeric WMO code and a daylight flag into a label plus icon element. Unknown codes fall back to a generic “Unknown” entry. Tests should verify:
-
-- Known codes return the correct label.
-- Day versus night affects whether icon rendering functions receive the expected argument.
-- An unmapped numeric code falls back to the unknown interpretation.
-- Repeated calls do not mutate shared objects.
-
-`HELP_TEXTS` is a plain record of descriptive strings. It is valuable to assert that every key used by the UI exists here, so tooltip failures cannot appear silently after a refactor.
-
-`DEFAULT_SETTINGS` defines the application’s starting configuration. Tests should assert:
-
-- Required boolean fields exist.
-- Default unit is `metric`.
-- Metrics toggles match the expected defaults.
-- Modifying the returned object does not alter defaults on subsequent imports.
-
-**Section sources**
-- [constants.tsx:1-132](file://constants.tsx#L1-L132)
-
-### Service layer in `services/weather.ts`
-The service module is intentionally small and focused. It constructs URL parameters, performs time-limited `fetch` calls, normalizes response status errors, and throws descriptive messages. It should remain the only place where real HTTP happens in component tests.
-
-```mermaid
-flowchart TD
-  Call(["Caller invokes service"]) --> BuildUrl["Build query parameters"]
-  BuildUrl --> Fetch["Call getJson with timeout and AbortSignal"]
-  Fetch --> Ok{"Response ok?"}
-  Ok -->|No| ThrowHttp["Throw HTTP status error"]
-  Ok -->|Yes| Parse["Parse JSON body"]
-  Parse --> ReturnData["Return typed result"]
-  Fetch --> Timeout{"Timed out?"}
-  Timeout -->|Yes| ThrowTimeout["Throw request timeout error"]
-  Timeout -->|No| ReturnData
-  ThrowHttp --> CallerError["Caller handles error"]
-  ThrowTimeout --> CallerError
-```
-
-Current testability characteristics:
-
-- Public functions accept explicit latitude/longitude or name and optional abort signals.
-- Network boundaries are confined to this file, which keeps tests focused.
-- Errors are thrown rather than swallowed, which makes error-handling paths verifiable.
-- No mocking utilities exist yet, so tests must provide their own fetch or service mocks.
-
-Recommended future tests:
-
-- Valid parameters produce correctly encoded URLs.
-- Non-ok responses throw with the expected message format.
-- Timeouts throw a descriptive timed-out message.
-- Aborted signals suppress stale updates.
-
-Because there are no current error-surface assertions in tests, adding these behaviors would fill a meaningful gap.
-
-**Diagram sources**
-- [services/weather.ts:1-88](file://services/weather.ts#L1-L88)
-
-**Section sources**
-- [services/weather.ts:1-88](file://services/weather.ts#L1-L88)
-
-### Application controller and persistence in `App.tsx`
-`App.tsx` orchestrates search, geolocation, weather fetching, loading states, errors, and localStorage persistence. It uses stable keys for settings and last-location storage, which makes it suitable for future isolation.
-
-Key points relevant to testing:
-
-- Settings are loaded via `loadSettings`, which parses stored JSON and merges partial updates over `DEFAULT_SETTINGS`.
-- Last location is loaded via `loadLastLocation`, which validates stored fields before use.
-- Persistence goes through `saveJson`, which catches serialization errors.
-- Error messaging uses a small helper to distinguish real `Error` instances from other values.
-
-Testing guidance:
-
-- Do not test `localStorage` globally unless each test restores previous state afterward.
-- Wrap `localStorage.getItem`, `setItem`, and `JSON.parse` in a small adapter once tests are introduced, so the app can behave deterministically in Node.
-- Assert the merged settings object rather than implementation-specific spread order.
-- Assert that invalid stored data falls back to defaults instead of propagating parse errors.
-- Prefer assertions on state transitions triggered by actions, rather than on React internals.
-
-**Section sources**
-- [App.tsx:1-200](file://App.tsx#L1-L200)
-
-### UI composition in `components/WeatherDashboard.tsx`
-The dashboard consumes weather data, formats values, selects hourly indices, computes daily summaries, and renders charts and icons. Much of its work derives state from props and passes data through `units.ts` and `constants.tsx`.
-
-For testing, treat the component as an integration point rather than trying to micro-test its rendered markup. Instead:
-
-- Extract pure index helpers such as the current-hour lookup and date parsing into named functions with predictable inputs and outputs.
-- Write small unit tests for those helpers.
-- Use shallow or wrapper-level component tests to confirm that formatted values and interpretations appear for representative inputs.
-- Avoid asserting Tailwind classes; rely on semantic props and formatted strings.
-
-Note that the dashboard also creates new Date objects and manipulates strings. These operations are relatively stable and can be tested with fixed ISO-like timestamps.
-
-**Section sources**
-- [components/WeatherDashboard.tsx:1-200](file://components/WeatherDashboard.tsx#L1-L200)
-
-### Settings screen in `components/Settings.tsx`
-The settings screen derives controls from `AppSettings`. Its primary concern is updating a settings object. Because it mutates only via setter dispatch, the component itself is easier to reason about once settings state is supplied as props.
-
-Recommended focus:
-
-- Verify that toggle handlers construct the expected next settings object.
-- Verify that unit selection updates only the `units` field.
-- Avoid direct DOM assertions where prop-driven snapshots are sufficient.
-
-**Section sources**
-- [components/Settings.tsx:1-150](file://components/Settings.tsx#L1-L150)
-- [types.ts:1-84](file://types.ts#L1-L84)
-
 ## Dependency Analysis
-The project’s dependencies are intentionally lightweight, and most runtime dependencies are unrelated to testing infrastructure. The absence of linting or testing tools is therefore an explicit gap that can be closed incrementally.
+The project's dependencies are intentionally lightweight, and most runtime dependencies are unrelated to testing infrastructure. Testing tools were added deliberately and can be expanded without affecting production runtime code.
 
 ```mermaid
 graph LR
@@ -374,10 +323,14 @@ graph LR
   Charts["Recharts"]
   Icons["Lucide icons"]
   Tailwind["Tailwind + Vite plugin"]
+  VitestNode["Vitest"]
+  TestingLib["Testing Library"]
+  JSDOM["jsdom"]
 
   App["App.tsx"]
   Dashboard["components/WeatherDashboard.tsx"]
   Settings["components/Settings.tsx"]
+  MapView["components/MapView.tsx"]
   Services["services/weather.ts"]
   Units["units.ts"]
   Constants["constants.tsx"]
@@ -385,6 +338,7 @@ graph LR
   TsNode --> App
   TsNode --> Dashboard
   TsNode --> Settings
+  TsNode --> MapView
   TsNode --> Services
   TsNode --> Units
   TsNode --> Constants
@@ -395,43 +349,49 @@ graph LR
   Icons --> Dashboard
   Icons --> Settings
   Tailwind --> App
+  VitestNode --> Tests["tests/*"]
+  TestingLib --> Tests
+  JSDOM --> Tests
 ```
 
 **Diagram sources**
-- [package.json:1-37](file://package.json#L1-L37)
+- [package.json:1-45](file://package.json#L1-L45)
 - [vite.config.ts:1-11](file://vite.config.ts#L1-L11)
 - [App.tsx](file://App.tsx)
 - [components/WeatherDashboard.tsx](file://components/WeatherDashboard.tsx)
 - [components/Settings.tsx](file://components/Settings.tsx)
+- [components/MapView.tsx](file://components/MapView.tsx)
 - [services/weather.ts](file://services/weather.ts)
 - [units.ts](file://units.ts)
 - [constants.tsx](file://constants.tsx)
+- [tests/*](file://tests/)
 
-The dependency direction is favorable for testing: formatting and constants depend on almost nothing except types. Networking is isolated in one service. Components compose smaller pieces rather than performing I/O themselves. The main coupling worth monitoring is `App.tsx`, which directly touches `localStorage` and the Capacitor geolocation API. Future refactoring should consider extracting those into interfaces or adapters.
+The dependency direction remains favorable for testing. Formatting and constants depend only on types and React. Networking is isolated in one service. Components compose smaller pieces rather than performing I/O themselves. The main coupling worth monitoring is `App.tsx`, which touches `localStorage`, the geolocation API, and multiple services. Future refactoring should consider extracting those into interfaces or adapters when integration complexity grows.
 
 **Section sources**
-- [package.json:1-37](file://package.json#L1-L37)
+- [package.json:1-45](file://package.json#L1-L45)
 
 ## Performance Considerations
 Testing overhead grows with test count and with slow browser-side fixtures. To keep feedback quick:
 
-- Keep the initial test suite small and deterministic.
+- Keep the initial suite small and deterministic.
 - Prefer unit tests over full-page render tests.
-- Avoid real API calls; mock services even though they do not currently expose a test hook.
-- Freeze clock or pass fixed timestamps for time-dependent logic.
+- Avoid real API calls; the current suite already stubs `fetch` and mocks Capacitor.
+- Freeze the clock or pass fixed timestamps for time-dependent logic.
 - Cache snapshots of heavy chart configurations if component snapshots are used.
+- Keep DOM-heavy tests grouped near the components they verify.
 
-The current formatting layer is extremely fast, so adding many formatter assertions will not slow the suite noticeably.
+The formatting layer and constant mappings execute instantly, so expanding formatter and mapping tests will not noticeably affect total run time. The larger cost comes from React rendering and simulated user interaction, which is why `tests/app.test.tsx` deliberately scopes its scenarios instead of rendering unnecessary subgraphs.
 
 ## Troubleshooting Guide
 
 ### `npm run typecheck` fails after adding code
-Start by inspecting the reported unused variable or unused parameter errors. Then determine whether the symbol is genuinely dead code or legitimately required at runtime. If it is required, remove the false positive by keeping the reference explicitly or narrowing the typing.
+Start by inspecting the reported unused variable or unused parameter errors. Determine whether the symbol is genuinely dead code or legitimately required at runtime. If it is required, remove the false positive by keeping the reference explicitly or narrowing the typing.
 
 Common remediation patterns observed in the codebase style:
 
 - Preserve intentionally referenced globals or utility symbols.
-- Mark parameters as consumed, for example by assigning or logging them temporarily, while preparing a proper fix.
+- Mark parameters as consumed while preparing a proper fix.
 - Replace implicit `any` usages with explicit type annotations.
 
 ### `npm run build` succeeds but runtime UI breaks
@@ -442,32 +402,33 @@ The TypeScript gate does not validate runtime HTML generation, user navigation, 
 - A persisted setting schema changed without migration.
 - A missing `HelpTexts` key returned a fallback string.
 
-Use the existing error helpers and console reporting already present in networking and storage codepaths to locate failures quickly.
-
-### Adding tests breaks because of DOM or fetch usage
-The project has no test setup today. When introducing tests:
-
-- Provide a minimal DOM shim if React testing is used in Node.
-- Mock or wrap `fetch` for service tests.
-- Wrap `localStorage` and `JSON` for persistence-related tests.
-- Avoid importing components that attach global styles or mount the application root when only a pure function needs to be tested.
+Add a failing Vitest case rather than relying on manual verification.
 
 ### Missing unused-variable warnings
 If ESLint is added, review compiler options carefully. TypeScript already enables unused local variables and unused parameters, so redundant ESLint rules can duplicate effort. Start with unused import and general style rules before enabling stricter analysis that might conflict with build tooling.
 
+### Adding tests breaks because of DOM or fetch usage
+Provide a minimal DOM shim if React testing is used in Node. Mock or wrap `fetch` for service tests, and wrap `localStorage` and `JSON` for persistence-related tests. The current suite relies on jsdom and global stubbing, so avoid importing components that mount the application root when only a pure function needs to be tested.
+
+### Stale globals leak between tests
+Use `afterEach` hooks for cleanup. The existing suite already calls `cleanup` from React Testing Library and `vi.unstubAllGlobals` after each test. New tests interacting with timers, global `fetch`, or window properties should follow the same pattern rather than relying on test isolation alone.
+
+### `getLocation` or `getCurrentPosition` behaves inconsistently in tests
+`tests/app.test.tsx` mocks `@capacitor/geolocation` once at module scope. Additional tests that require different position behavior should supply separate mocks through `vi.doMock` or replace the module within a `describe` block, then restore the original after the group finishes.
+
 **Section sources**
 - [tsconfig.json:1-25](file://tsconfig.json#L1-L25)
-- [services/weather.ts:1-88](file://services/weather.ts#L1-L88)
-- [App.tsx:1-200](file://App.tsx#L1-L200)
+- [tests/setup.ts:1-7](file://tests/setup.ts#L1-L7)
+- [tests/weather-service.test.ts:1-87](file://tests/weather-service.test.ts#L1-L87)
+- [tests/app.test.tsx:1-122](file://tests/app.test.tsx#L1-L122)
 
 ## Conclusion
-The Meteo project currently relies on TypeScript’s strict mode through `tsc --noEmit` and on the `build` script as its only automated gate. This is a solid minimum: it rejects invalid types before compilation proceeds, and it requires no extra tooling to operate. However, it does not lint source files beyond TypeScript’s own rules, does not execute behavioral tests, and has no automatic CI enforcement.
+The Meteo project no longer relies solely on TypeScript checking. Its quality gate consists of three layers:
 
-The codebase is well positioned for incremental improvement. The pure formatting functions in `units.ts`, the deterministic mappings in `constants.tsx`, the isolated networking in `services/weather.ts`, and the predictable localStorage keys in `App.tsx` all form a clean surface for test authoring. The immediate priorities should be:
+1. **Type safety** — `tsc --noEmit` enforces strict typing and catches structural errors before compilation.
+2. **Behavioral verification** — the 51-test Vitest suite covers storage persistence, unit formatting, constant mappings, service boundaries, component interactions, and application launch/search/retry flows.
+3. **Build sequencing** — `npm run build` runs type checking before asset generation, and `npm run test` offers a single command for behavioral verification.
 
-1. Add ESLint for unused imports and variables.
-2. Add Vitest or Jest with targeted formatter, constant, and service tests.
-3. Make `npm run typecheck` a mandatory pull request check.
-4. Gradually expand into persistence and UI integration tests once mocking utilities are introduced.
+The deliberate design choices that make this possible are clear. A pure formatting layer accepts straightforward arguments and returns deterministic numbers. Deterministic constants expose mappings and defaults without reading the environment. A dedicated service owns all HTTP behavior. Stable localStorage keys persist state through named constants. Shared test fixtures eliminate duplicated weather and settings models.
 
-Deliberate design choices like the pure formatting layer and service-only networking aid testing. The principal gaps remaining are the lack of mocking utilities and the absence of error-surface assertions. Addressing those two gaps will convert the current type-only gate into a durable, confidence-building quality system.
+The principal gaps remain targeted and actionable: there are no centralized mocking utilities beyond Vitest's own functions, some unasserted branches still rely on manual verification, and there is no repository-scoped CI gate unless one is added externally. The next priorities are therefore modest extensions to the existing suite—branch-level assertions for remaining service and storage paths, optional UI error paths, and coverage reports—plus making `npm run typecheck` a mandatory pull request check. With those steps, the current type-only foundation becomes a durable, confidence-building quality system.
