@@ -5,10 +5,10 @@
     "progress_status": "completed",
     "wiki_present_status": "COMPLETED",
     "recovery_checkpoint": "wiki_generation_completed",
-    "last_commit_id": "05e55618be5789e0aceffa2fb6624e645f8f39cf",
-    "last_commit_update": "2026-12-29T20:36:58Z",
-    "gmt_create": "2026-12-29T20:36:58Z",
-    "gmt_modified": "2026-12-29T20:36:58Z",
+    "last_commit_id": "8bf6f7e2ce815c9864af11d73628fdd504f4121d",
+    "last_commit_update": "2026-12-29T23:59:15Z",
+    "gmt_create": "2026-12-29T23:59:15Z",
+    "gmt_modified": "2026-12-29T23:59:15Z",
     "extend_info": "{\"language\":\"en\",\"active\":true,\"branch\":\"main\"}"
   },
   "wiki_catalogs": [
@@ -20,8 +20,8 @@
       "prompt": "Create a Getting Started guide for the Meteo project. Explain what Meteo is — a React proof-of-concept weather dashboard that searches for places or uses GPS, shows current conditions, an hourly and multi-day forecast, a map of where you're looking, and unit/display preferences — and clarify that the Android build is just a Capacitor wrapper around the same web bundle. Document prerequisites (Node.js with npm, JDK/Android SDK for the Android path). Provide step-by-step install: `npm ci`, `npm run dev` for the Vite dev server on port 3000, `npm run typecheck` to enforce strict TypeScript, and `npm run build` producing `dist/`. Then document the Android workflow: `npm run android:sync` followed by `npm run android:open`, and explain that sync copies built assets into `android/app/src/main/assets/www/` and regenerates native plugin stubs from `@capacitor/geolocation`. Include the exact terminal commands shown in README.md and a one-paragraph 'what not to expect' warning referencing the known gaps (no caching, no offline behaviour, no tests, no Play Store listing). Keep this section concise and linear — suitable for a newcomer's first 10 minutes.",
       "progress_status": "completed",
       "dependent_files": "README.md,package.json",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "kk_dependent_files": [
         "README.md",
         "package.json"
@@ -35,8 +35,8 @@
       "prompt": "Create a Technology Stack reference for Meteo. Present the runtime stack (React 19.2, react-dom, Recharts 3.7 for charts, lucide-react for icons) alongside the build stack (Vite 6.4, @vitejs/plugin-react 5.1, Tailwind CSS 4 compiled via @tailwindcss/vite, TypeScript 5.8 with strict mode), the mobile bridge (@capacitor/core 8.1, @capacitor/android 8.1, @capacitor/geolocation 8.2), and the dev toolchain (tsc --noEmit, vite preview, cap open android). For each dependency name a table row giving its purpose, version range from package.json, and why it is a runtime versus devDependency. Document how `vite.config.ts` wires the `react()` and `tailwindcss()` plugins and sets the dev server to `host: '0.0.0.0'` on port 3000, how `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`, `noEmit`, `jsx: react-jsx`, and `moduleResolution: bundler`, and how `capacitor.config.ts` declares `appId`, `appName`, and `webDir: 'dist'`. Note that there is no backend dependency at all — state lives in component state plus localStorage. Include a short compatibility note for developers who upgrade Node or the JDK after cloning the repo.",
       "progress_status": "completed",
       "dependent_files": "package.json,vite.config.ts,tsconfig.json,capacitor.config.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 1,
       "kk_dependent_files": [
         "package.json",
@@ -53,8 +53,8 @@
       "prompt": "Create a Project Layout & Configuration reference describing the top-level file map exactly as documented in README.md's Layout section and expanded by the actual tree. Walk through every root file (`index.html`, `index.css`, `index.tsx`, `App.tsx`, `types.ts`, `constants.tsx`, `units.ts`, `capacitor.config.ts`, `vite.config.ts`, `tsconfig.json`, `package.json`) and every directory (`components/`, `services/`, `android/`) explaining the single responsibility of each owner. Clarify that there is no router — screens are conditionally rendered inside `App.tsx` based on the `showSettings` flag, making this a feature-toggled single-route SPA. Explain the acyclic dependency direction: services never import components, views never import the service layer directly except through `App.tsx` as orchestrator, and all layers depend downward on `types.ts`, `constants.tsx`, and `units.ts`. Include a directory-by-directory breakdown and a table mapping each top-level file to its role. Point out the Capacitor-specific sibling `android/` directory that holds the manifest, Java stub, resources, and Gradle build, and explain that `cap sync android` produces `android/app/src/main/assets/www/` from `dist/`.",
       "progress_status": "completed",
       "dependent_files": "index.tsx,App.tsx,components/WeatherDashboard.tsx,components/MapView.tsx,components/Settings.tsx,components/ErrorBoundary.tsx,services/weather.ts,types.ts,constants.tsx,units.ts,index.css,capacitor.config.ts,vite.config.ts,tsconfig.json,package.json",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 2,
       "kk_dependent_files": [
         "index.tsx",
@@ -82,8 +82,8 @@
       "prompt": "Create architectural documentation for Meteo's layered design. Describe the four logical layers: entry (`index.tsx` mounting `<ErrorBoundary><App /></ErrorBoundary>` under `ReactDOM.createRoot`), orchestrator (`App.tsx` owning all app state and composing screens), data/services (`services/weather.ts` as the singleton HTTP client), and presentation (`components/*`). Detail the architectural patterns used throughout: singleton service module centralizing all I/O, local-storage micro-persistence layer with partial merge, pure formatting/conversion separation in `units.ts` and `constants.tsx`, component-local child state per screen with props drilling (no Redux/Zustand/context), abort-on-replace pattern for search and fetch, and a class-based `ErrorBoundary` catch-all. Explain the two-layer model between Open-Meteo endpoints and the typed interfaces in `types.ts`, showing why the service returns `Promise<WeatherData>` while `getJson<T>` genericizes the parse. Include a system context diagram and a component composition breakdown (index → App → WeatherDashboard + Settings, WeatherDashboard → MapView + units/constants/types). Address cross-cutting concerns: network timeouts, AbortSignal propagation, localStorage schema drift protection, and dark-mode class toggling on `document.documentElement`. Discuss constraints: one location at a time, no caching/offline behaviour, no store abstraction, and scalability implications of hoisted parent state.",
       "progress_status": "completed",
       "dependent_files": "index.tsx,App.tsx,services/weather.ts,components/WeatherDashboard.tsx,types.ts,constants.tsx,units.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 3,
       "kk_dependent_files": [
         "index.tsx",
@@ -103,8 +103,8 @@
       "prompt": "Create comprehensive data model documentation for the three exported interfaces in `types.ts`: `LocationData`, `WeatherData`, and `AppSettings`. For each interface list every field with its type, optionality, and meaning. Document `LocationData` fields (`id`, `name`, `latitude`, `longitude`, optional `country`, `admin1`) and how they map to geocoder results. For `WeatherData` describe the nested `current` object (time, is_day, temperature_2m, relative_humidity_2m, apparent_temperature, precipitation, rain, showers, snowfall, weather_code, cloud cover bands, pressure fields, wind speed/direction/gusts), the `hourly` arrays (time, is_day, temperature, dew point, precipitation probability, weather code, multiple wind heights, radiation fields including shortwave/direct/DNI/Vapour Pressure Deficit, evapotranspiration, soil temperatures at three depths, soil moisture bands, freezing level height, snow depth), and the `daily` arrays (time, weather code, max/min temperature, sunrise/sunset, daylight duration, sunshine duration, precipitation sum). Document `AppSettings` (`showChart`, `showMap`, `showRawData`, `darkMode`, `units` discriminated union `'metric' | 'imperial'`, and the `visibleMetrics` boolean record for humidity/windSpeed/apparentTemp/cloudCover/precipitation). Explain why the types mirror Open-Meteo's shape so closely — downstream dashboard code then gets full compile-time safety — and note that `weather.ts` performs `as T` casts on unvalidated JSON responses. Include sample payloads and a field-to-label table drawn from `units.ts` and `constants.tsx`.",
       "progress_status": "completed",
       "dependent_files": "types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 4,
       "kk_dependent_files": [
         "types.ts"
@@ -118,8 +118,8 @@
       "prompt": "Create detailed documentation for Meteo's state management strategy, which deliberately avoids any state library in favour of component state plus localStorage. Document every piece of root state declared in `App.tsx` (`query`, `searchResults`, `selectedLocation`, `weatherData`, `forecastDays`, `refreshKey`, `loading`, `error`, `showSettings`, `settings`) and the lifecycle effect hooks that mutate them, including the dependencies array for the fetch effect (`selectedLocation`, `forecastDays`, `settings.units`, `refreshKey`). Explain `loadSettings()` — how it reads `meteo_settings`, guards against malformed storage with `typeof parsed !== 'object' || parsed === null`, and does a deep partial merge that spreads `DEFAULT_SETTINGS.visibleMetrics` before overwriting with `partial.visibleMetrics`. Explain `loadLastLocation()` — how it validates `name`, `latitude`, and `longitude` types before coalescing missing fields, returning `null` to skip the fetch effect. Document the shared `saveJson` helper and its failure mode (silent `console.error` with no user-facing feedback). Also cover the dark-mode effect that toggles `document.documentElement.classList`, and the settings persistence effect that writes back on every change. Include the complete `localStorage` contract: keys `meteo_settings` and `meteo_last_location`, serialization format, and recovery behaviour when contents are corrupted. Add troubleshooting guidance for 'settings not persisting' and 'last location not restored'.",
       "progress_status": "completed",
       "dependent_files": "App.tsx,types.ts,constants.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 5,
       "kk_dependent_files": [
         "App.tsx",
@@ -135,8 +135,8 @@
       "prompt": "Develop detailed content for the place search sub-feature. Explain the end-to-end flow: user types into the search input bound to `query`, an effect watches `[query]` and short-circuits when `term.length < 2` (clearing `searchResults`), otherwise creates an `AbortController`, schedules a 300 ms `setTimeout` using the constant `SEARCH_DEBOUNCE_MS`, and calls `searchLocations(term, controller.signal)`. Document the debounce cleanup contract — `clearTimeout(timer)` plus `controller.abort()` in the returned teardown function — and why it prevents stale dropdowns when the user types quickly. Describe the dropdown render: up to 5 results from the geocoding endpoint, each rendering `loc.name` plus `loc.country` and optional `loc.admin1`, with a blue `MapPin` icon, hover background transitions, and click binding to `selectLocation`. Explain `selectLocation` side effects — setting `selectedLocation`, persisting via `saveJson(LAST_LOCATION_KEY, location)`, clearing the query text box, and resetting `searchResults`. Document the `searchLocations` service call: URLSearchParams for `name`, `count=5`, `language=en`, `format=json`, calling `geocoding-api.open-meteo.com/v1/search`, and unwrapping `data.results ?? []`. Cover error handling paths including aborted signals and network failures. Include concrete code snippets and tips on adjusting the debounce delay or result count.",
       "progress_status": "completed",
       "dependent_files": "App.tsx,services/weather.ts,types.ts,constants.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 6,
       "kk_dependent_files": [
         "App.tsx",
@@ -153,8 +153,8 @@
       "prompt": "Develop detailed content for the GPS/location sub-feature. Document the `useCurrentLocation` async handler: it sets `loading` to true, clears `error`, then calls `Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 })` from `@capacitor/geolocation`. Explain the options: `enableHighAccuracy: true` requests the most precise fix (battery cost trade-off) and `timeout: 10000` limits the wait to ten seconds. Describe the Android permission prompt that appears on first use and the rejection branch that catches errors, logs them, resets `loading`, and surfaces the message 'Location access denied or unavailable. Search for a city instead.' Show how the resolved position is wrapped as `{ id: 0, name: 'My Location', latitude, longitude }` and passed through `selectLocation`, reusing the same persistence and fetch pipeline as manual search selection. Note that this feature requires `@capacitor/geolocation` as a runtime dependency in `package.json` and must be enabled via `cap sync android` before the native bridge resolves. Include troubleshooting guidance for blank pages caused by denied permissions and for debugging the permission request flow.",
       "progress_status": "completed",
       "dependent_files": "App.tsx,package.json",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 7,
       "kk_dependent_files": [
         "App.tsx",
@@ -169,8 +169,8 @@
       "prompt": "Develop detailed content for the current conditions display. Document the large temperature card: how `temperature_2m` is formatted through `formatTemp(value, units)` from `units.ts`, how `apparent_temperature` becomes the optional feels-like line, and how the day/night gradient is driven by `is_day` from `current`. Explain the WMO lookup: `getInterpretation(code, isDay)` from `constants.tsx` returns a human-readable label and Lucide icon component mapped from the `WMO` record, with the `UNKNOWN` fallback used for unmapped codes. Explain the active-hour highlighting logic that computes the index into `hourly.time` matching `current.time` via ISO string slicing, and how that index is used to visually mark the 'now' slot in the hourly strip. Document how metric boxes pull values such as relative humidity, wind speed, apparent temperature, cloud cover, and precipitation from `current` and pass them through `unitLabels(units)` formatters. Cover timezone quirk handling (the API returns times in the device timezone because `timezone=auto` was requested) and precision rounding differences between precip/snow values and other fields. Include examples of the rendered card states for clear, rainy, snowy, and night scenarios.",
       "progress_status": "completed",
       "dependent_files": "components/WeatherDashboard.tsx,constants.tsx,units.ts,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 8,
       "kk_dependent_files": [
         "components/WeatherDashboard.tsx",
@@ -187,8 +187,8 @@
       "prompt": "Develop detailed content for the 48-hour hourly forecast strip. Document how the series is derived from `data.hourly.time` / `data.hourly.is_day` / `data.hourly.temperature_2m` / `data.hourly.weather_code` / `data.hourly.wind_speed_80m`, how the 48-entry slice starting at the current hour is computed, and how day-break labels (midnight/day transition markers) are inserted. Explain the `is_day` mapping used to render day versus night glyphs per slot, and how wind/gust previews are shown beneath each hour. Document the memoization rationale for the series computation — recomputing only when the underlying data or `units` changes — and its relationship to the parent `useMemo([data, units])` block. Note how the active-hour index drives the visual highlight for the current hour. Include a short example of the resulting array shape and notes on scrolling behavior when the strip overflows horizontally.",
       "progress_status": "completed",
       "dependent_files": "components/WeatherDashboard.tsx,units.ts,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 9,
       "kk_dependent_files": [
         "components/WeatherDashboard.tsx",
@@ -204,8 +204,8 @@
       "prompt": "Develop detailed content for the daily high/low area chart powered by Recharts. Document the `AreaChart` composition: responsive container, X axis driven by `daily.time`, Y axis driven by temperature ranges, tooltip formatting, grid lines, and the area fill for highs/lows. Explain the memoized series computed from `[data, units]` so the chart recalculates only on dataset or unit changes rather than on every render. Describe how sunrise and sunset points are overlaid onto the timeline and how the daylight length bar (from `daily.daylight_duration`) is expressed as a proportional segment. Note that the chart is conditionally rendered based on the `showChart` setting from `AppSettings`, and that hiding it bypasses chart instance allocation entirely. Include usage examples of the chart props and tips for swapping to a different charting library if desired.",
       "progress_status": "completed",
       "dependent_files": "components/WeatherDashboard.tsx,units.ts,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 10,
       "kk_dependent_files": [
         "components/WeatherDashboard.tsx",
@@ -221,8 +221,8 @@
       "prompt": "Develop detailed content for the metrics grid and raw JSON viewer. Document the `SmallMetricBox` component and the visible metric grid controlled by `settings.visibleMetrics` — humidity, wind speed, apparent temperature, cloud cover, precipitation — and how each value is sourced from `current` and routed through `unitLabels` formatters. Document the `TechnicalRow` component: how it renders a technical field name/value pair plus a help tooltip driven by `HelpCircle` from lucide-react and text looked up in the `HELP_TEXTS` glossary from `constants.tsx`. Explain how the raw JSON dump toggle (`showRawData`) renders a monospaced `JSON.stringify(weatherData, null, 2)` block, useful for diagnosing payload shape mismatches. Note performance considerations: stringifying a large response is cheap but can be avoided in production. Include a reference table mapping each visible metric key to its source field and display label.",
       "progress_status": "completed",
       "dependent_files": "components/WeatherDashboard.tsx,constants.tsx,units.ts,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 11,
       "kk_dependent_files": [
         "components/WeatherDashboard.tsx",
@@ -239,8 +239,8 @@
       "prompt": "Develop detailed content for the OpenStreetMap embedding feature. Document how the embed URL is constructed from `lat ± 0.1` degrees to produce a roughly 20 km viewport centred on the selected coordinates, and why an iframe is used deliberately instead of a mapping library (to avoid extra dependencies). Explain the cross-origin scrolling workaround: the iframe is wrapped in a transparent hit-box overlay that must be tapped to activate pointer events, so swiping the page scrolls past the inert map until the user taps **Done** to hand scrolling back. Document the shadow/dark styling applied to the iframe container and the `pointer-events`/`z-index` interaction rules. Note the CSP and CORS implications of loading an external origin iframe, and what happens when the origin blocks framing. Include customization options (viewport radius, attribution placement, replacing with Leaflet or Google Maps) and troubleshooting guidance for a blank map in the Android WebView.",
       "progress_status": "completed",
       "dependent_files": "components/MapView.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 12,
       "kk_dependent_files": [
         "components/MapView.tsx"
@@ -254,8 +254,8 @@
       "prompt": "Develop detailed content for the Settings panel and preference persistence. Document each toggled setting: dark mode (`darkMode`), units (`units`: `'metric' | 'imperial'`), module visibility (`showChart`, `showMap`, `showRawData`), and per-metric checkboxes (`visibleMetrics`). Explain the control flow: `Settings` receives the `settings` object and setters as props from `App.tsx` and renders the form; `changeSetting` updates parent state, which triggers the persistence effect writing `meteo_settings` and the dark-mode effect toggling `document.documentElement.classList`. Explain the unit switch effect chain: changing `settings.units` causes the `fetchWeather` effect to re-run (due to `settings.units` in its dependency array), refetching the existing location with new field selections and recomputing charts via `useMemo`. Document the `DEFAULT_SETTINGS` baseline and how new entries in `visibleMetrics` are opt-in safe because of the partial merge. Include examples of the generated `localStorage` JSON snapshot and notes on migrating old settings shapes.",
       "progress_status": "completed",
       "dependent_files": "components/Settings.tsx,constants.tsx,App.tsx,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 13,
       "kk_dependent_files": [
         "components/Settings.tsx",
@@ -272,8 +272,8 @@
       "prompt": "Create integration documentation covering Meteo's external APIs. For the Open-Meteo forecast endpoint (`api.open-meteo.com/v1/forecast`), catalog every query parameter sent by `fetchWeather`: `latitude`, `longitude`, `current`, `hourly`, `daily` (comma-joined field lists), `timezone=auto`, and `forecast_days` with the supported 1–14 range. List the exact field names in `CURRENT_FIELDS`, `HOURLY_FIELDS`, and `DAILY_FIELDS` and explain what each group contributes. For the geocoding endpoint (`geocoding-api.open-meteo.com/v1/search`), document `name`, `count=5`, `language=en`, and `format=json`, plus the unwrapped `results?` array return shape. State that both endpoints are free and keyless, requiring no API key. Document OpenStreetMap iframe origin and CSP implications for the map embed. Note CC BY 4.0 licensing and the footer attribution the app displays. Document the Capacitor Geolocation plugin capabilities and platform availability. Include rate-limit expectations and advice on adding retries or caching later. Provide protocol-specific examples of real requests and responses, and mention debug tools (browser Network tab, `cap log` for the Android console).",
       "progress_status": "completed",
       "dependent_files": "services/weather.ts,components/MapView.tsx,constants.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 14,
       "kk_dependent_files": [
         "services/weather.ts",
@@ -289,8 +289,8 @@
       "prompt": "Create comprehensive documentation for the unit conversion and formatting layer in `units.ts`. Explain the shared `convert(value, units, factor, offset)` helper and how it applies multiplication factors and additive offsets (for example Fahrenheit offset of 32) while selecting the correct unit symbol via `unitLabels`. Document each formatter: `formatTemp`, `formatWind`, `formatPrecip`, and `formatSnowDepth` — their parameters, return strings, and rounding strategy. Explain the precision difference between precip/snow fields and other fields and why. Document how `unitLabels(units)` resolves symbols for both `'metric'` and `'imperial'`, and note that widening the `UnitSystem` type forces mismatched entries to fail at compile time. Provide worked examples: converting 18°C to °F, 15 km/h to mph, 5 mm rain to inches, and 2 cm snow depth. Explain that these functions are pure with no side effects, which makes them trivially testable and safe to call repeatedly from reactive chart computations.",
       "progress_status": "completed",
       "dependent_files": "units.ts,types.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 15,
       "kk_dependent_files": [
         "units.ts",
@@ -305,8 +305,8 @@
       "prompt": "Create a domain reference for the constants exposed by `constants.tsx`. Document the `WMO` record keyed by weather-code number — list every code from 0–99 with its human-readable label and associated Lucide icon component, and describe the `UNKNOWN` fallback. Document the `getInterpretation(code, isDay)` factory function: its signature, return value shape, and usage sites across the dashboard and hourly strip. Document the `HELP_TEXTS` glossary: every key and its explanatory string, and how `TechnicalRow` looks up tooltips by key. Document the `DEFAULT_SETTINGS` baseline object that seeds persisted preferences, noting which fields are booleans, strings, and the `visibleMetrics` record. Explain how extending the WMO table with new codes automatically improves interpretation text and icons everywhere they are rendered.",
       "progress_status": "completed",
       "dependent_files": "constants.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 16,
       "kk_dependent_files": [
         "constants.tsx"
@@ -320,8 +320,8 @@
       "prompt": "Create networking and resilience documentation focusing on `getJson<T>` in `services/weather.ts`. Explain its internals: creating a per-call `AbortController`, forwarding any caller-supplied `signal` via `addEventListener('abort')`, enforcing a 15-second timeout with `REQUEST_TIMEOUT_MS`, performing `fetch(url, { signal })`, throwing `new Error('Request timed out')` when the internal timeout fires, and translating non-ok HTTP responses into `Weather service responded with HTTP ${status}`. Document the `finally` cleanup that clears the timer and removes the abort listener. Explain the full AbortSignal propagation model: each `useEffect` in `App.tsx` owns a `controller`, passes `controller.signal` down, and checks `controller.signal.aborted` before setting state in `.then`/`.catch`/`.finally` branches — this is what discards stale search results and skipped state updates when the user navigates away mid-flight. Document graceful degradation for invalid localStorage contents via try/catch + `console.error` rather than crashes. Note that `App.tsx` surfaces network failures to the user with a readable message prefixed by the inner error message.",
       "progress_status": "completed",
       "dependent_files": "services/weather.ts,components/ErrorBoundary.tsx,App.tsx",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 17,
       "kk_dependent_files": [
         "services/weather.ts",
@@ -337,8 +337,8 @@
       "prompt": "Create error handling and crash-recovery documentation. Document the class-based `ErrorBoundary` component: how it uses `getDerivedStateFromError` to capture render-phase errors that `try/catch` cannot see, and `componentDidCatch` to log details. Explain the reload button implementation, which calls `window.location.reload()`, and the UX of presenting a friendly crash screen instead of a blank page. Document where network and permission errors are surfaced as user-facing messages inside `App.tsx`: the generic 'Connection failed...' wrapper, the specific 'Location access denied or unavailable...' message, and the `errorMessage(error, fallback)` coercion helper that distinguishes `Error` instances from plain values. Explain the distinction between recoverable errors (handled inline with retry/feedback) and unrecoverable ones (caught by the boundary), and give guidance on where to add new error boundaries when future code grows complex.",
       "progress_status": "completed",
       "dependent_files": "components/ErrorBoundary.tsx,App.tsx,services/weather.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 18,
       "kk_dependent_files": [
         "components/ErrorBoundary.tsx",
@@ -353,14 +353,18 @@
       "description": "build-release-and-deployment",
       "prompt": "Create Build, Release & Deployment documentation for Meteo. Document the development cycle: `npm run dev` for the Vite dev server, `npm run typecheck` running `tsc --noEmit`, and `npm run build` which runs the typecheck then `vite build` into `dist/`. Document `npm run preview` serving the prod bundle locally. Explain the full Android build pipeline: `npm run android:sync` = `npm run build && cap sync android`, which copies `dist/` into `android/app/src/main/assets/www/` and regenerates native plugin stubs for `@capacitor/geolocation`; then `npm run android:open` which delegates to `cap open android`, or the direct `cd android && ./gradlew assembleDebug`. For release builds, document configuring `android/keystore.properties` next to a keystore file, generating the keystore with `keytool -genkeypair`, the required properties (`storePassword`, `keyPassword`, `keyAlias`, `storeFile`), and running `./gradlew assembleRelease bundleRelease`. List output artifacts — `android/app/build/outputs/apk/release/app-release.apk` (sideloading) and `app-release.aab` (Play Store) — and warn that without `keystore.properties` the APK builds unsigned. Include backup warnings about keystore retention and the fact that Play Store updates must reuse the same signing key. Mention publishing considerations: the placeholder `applicationId` `com.meteo.app`, missing Play Store metadata/screenshots/privacy policy, and that the bundle can be shipped to any static host since the only native requirement is Capacitor on Android.",
       "progress_status": "completed",
-      "dependent_files": "package.json,capacitor.config.ts,README.md",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "dependent_files": "package.json,capacitor.config.ts,README.md,android/app/build.gradle,android/app/src/main/res/values/strings.xml,android/app/src/main/java/com/caldefoc/meteo/MainActivity.java,android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 19,
       "kk_dependent_files": [
         "package.json",
         "capacitor.config.ts",
-        "README.md"
+        "README.md",
+        "android/app/build.gradle",
+        "android/app/src/main/res/values/strings.xml",
+        "android/app/src/main/java/com/caldefoc/meteo/MainActivity.java",
+        "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java"
       ]
     },
     {
@@ -371,8 +375,8 @@
       "prompt": "Create Testing & Quality Strategy documentation. State clearly that the project currently has only `tsc --noEmit` enforcing correctness via `tsconfig.json` strict mode — there is no linter, no test runner, and no CI gate beyond the build script. Explain how `package.json` scripts (`typecheck`, `build`) form the only automated quality gate today. Identify the testability surface already available: the pure functions in `units.ts` (`convert`, `formatTemp`, `formatWind`, `formatPrecip`, `formatSnowDepth`, `unitLabels`) and the deterministic mappings in `constants.tsx` (`getInterpretation`, `HELP_TEXTS`, `DEFAULT_SETTINGS`) — both have zero side effects and accept straightforward arguments, making them natural first tests. Recommend concrete additions: ESLint for unused-variable enforcement beyond TS, Vitest or Jest for unit testing, and wiring `npm run typecheck` into a PR check. Note the deliberate design choices that aid testing (pure formatting layer, service-only networking, predictable localStorage keys) and the gaps that hinder it (no mocking utilities, no error-surface assertions).",
       "progress_status": "completed",
       "dependent_files": "package.json,tsconfig.json,units.ts,constants.tsx,README.md",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 20,
       "kk_dependent_files": [
         "package.json",
@@ -390,8 +394,8 @@
       "prompt": "Create Troubleshooting & FAQ documentation for common problems. Cover: blank page in the Android WebView (missing or stale `dist/` assets after `cap sync`, verify `android/app/src/main/assets/www/` exists); CORS issues loading the OSM iframe (`components/MapView.tsx`); missing GPS permission causing the error 'Location access denied or unavailable...'; stale search results appearing after rapid typing (explained by the 300 ms debounce and `AbortController` cleanup); settings not persisting (check `localStorage` `meteo_settings` contents and JSON parsing failures); last location not restored on launch; and unsigned APK release builds when `keystore.properties` is absent. Provide a debugging workflow: read browser console for `console.error` logs produced in the fetch/search effects, inspect the Network tab for Open-Meteo responses, and use `cap log` to view Android WebView logs. Include diagnostic questions ('Does `npm run build` succeed?', 'Is the dark-mode class present on `<html>`?') and links back to the relevant sections above. Address the 'why is my chart empty?' case (empty `weatherData` or hidden `showChart` setting) and 'why is the map inert?' (expected tap-to-interact behaviour).",
       "progress_status": "completed",
       "dependent_files": "components/MapView.tsx,App.tsx,README.md,services/weather.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 21,
       "kk_dependent_files": [
         "components/MapView.tsx",
@@ -408,8 +412,8 @@
       "prompt": "Create a Contribution Guide for Meteo. Note that branching conventions are implied rather than enforced — recommend a simple fork/branch-per-issue workflow. Lay out coding standards derived from existing code: always enable TypeScript strict mode, keep unused locals and parameters out (enforced by `noUnusedLocals`/`noUnusedParameters`), keep utilities pure with no side effects (pattern established in `units.ts` and `constants.tsx`), and keep all HTTP I/O in the service layer rather than inside components (pattern in `services/weather.ts`). Document the review checklist aligned with the known gaps called out in README: do not introduce ad-hoc caching without considering cache invalidation; preserve the `localStorage` schema when adding settings fields; respect the 15 s request timeout and abort-signal convention; keep the app free of external API keys; and verify the Android release build still completes with or without `keystore.properties`. Include a minimal checklist for adding a new metric or WMO code, pointing readers at `units.ts` and `constants.tsx` respectively. State that commits should run `npm run typecheck` locally.",
       "progress_status": "completed",
       "dependent_files": "README.md,tsconfig.json",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 22,
       "kk_dependent_files": [
         "README.md",
@@ -424,8 +428,8 @@
       "prompt": "Create a Glossary & Alphabetical Index for Meteo. Define domain terms as used in the codebase: WMO weather code (the 0–99 numeric codes mapped in `WMO`), appears-as-feels-like temperature (`apparent_temperature`), MSL pressure (`pressure_msl` vs `surface_pressure`), DNI (`direct_normal_irradiance`), VPD (`vapour_pressure_deficit`), evapotranspiration, freezing level height, soil moisture bands (0–1 cm, 3–9 cm, 27–81 cm), soil temperature bands (0/6/18 cm), daylight exposure (`daylight_duration` vs `sunshine_duration`), and shortwave radiation. Define project terms: debounced search, active-hour index, hit-box overlay, `meteo_settings` and `meteo_last_location` localStorage contracts, and the `AppSettings` schema. Provide an alphabetical index of exported identifiers referenced by this documentation: `fetchWeather`, `searchLocations`, `getJson`, `getInterpretation`, `formatTemp`, `formatWind`, `formatPrecip`, `formatSnowDepth`, `unitLabels`, `WMO`, `DEFAULT_SETTINGS`, `HELP_TEXTS`, `LocationData`, `WeatherData`, `AppSettings`, and capacitor config fields `appId`, `appName`, `webDir`.",
       "progress_status": "completed",
       "dependent_files": "constants.tsx,units.ts,types.ts,services/weather.ts",
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z",
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z",
       "order": 23,
       "kk_dependent_files": [
         "constants.tsx",
@@ -445,8 +449,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "37ba00b9-a4bb-4e39-809c-1fd7f2e13767",
@@ -457,8 +461,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "f3064d1f-ae30-4f5f-a255-11d8598484b4",
@@ -469,8 +473,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "ce1bbb25-3108-4e31-b30c-5e3f4e13f7bd",
@@ -481,8 +485,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "e5f025b7-c05f-4d97-87a5-6d595c0dfe5d",
@@ -493,8 +497,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "76343e0a-d3b6-471a-9fc6-d835e46db044",
@@ -505,8 +509,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "85eaa46f-4bd2-4c37-af4f-943b279566e0",
@@ -517,8 +521,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "b392ba6f-f43e-40bb-9acf-a55ef9b959a4",
@@ -529,8 +533,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "59f86c31-a0fb-46e3-a3de-3349d19c9279",
@@ -541,8 +545,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "a2732963-2ef5-4c1e-baa8-3bf900714c18",
@@ -553,8 +557,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "78a6acdf-043b-414d-972f-4fcd9cbbe4df",
@@ -565,8 +569,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "c41dd6e8-02ff-49d7-b916-3f65f4a36123",
@@ -577,8 +581,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "c4f4f012-c84a-40ea-a38e-fb963240141f",
@@ -589,8 +593,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "0a8468ae-e1ca-42bb-9022-a0a5f1970464",
@@ -601,8 +605,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "b9e9516f-66d5-4304-98ea-92053ed6c5cd",
@@ -613,8 +617,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "121c08f7-b23d-460f-8094-72521bc1e064",
@@ -625,8 +629,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "06cdced9-81bf-4f04-9e9f-8d229fcb61a1",
@@ -637,8 +641,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "65cefbad-5be1-4f0e-b58d-f818c977cbe0",
@@ -649,8 +653,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "1128c68e-9ba2-481a-a841-d15eda431273",
@@ -661,8 +665,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "ce8c5d15-86bd-4f7c-b487-20392e17835b",
@@ -673,8 +677,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "1011345c-b789-4f14-b536-81c96c9b2858",
@@ -685,8 +689,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "1518f245-92d9-4ed8-b862-ddcade6db9f6",
@@ -697,8 +701,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "22ca48dd-ad82-4276-99ab-2ff601aab473",
@@ -709,8 +713,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     },
     {
       "id": "94856cef-cbbe-476e-8cfd-39e5b72a7e6a",
@@ -721,8 +725,8 @@
       "progress_status": "completed",
       "repo_id": "52ef997d-7aef-a31a-75c8-31d1e80ffca2",
       "reference_count": 0,
-      "gmt_create": "2026-12-29T20:36:58Z",
-      "gmt_modified": "2026-12-29T20:36:58Z"
+      "gmt_create": "2026-12-29T23:59:15Z",
+      "gmt_modified": "2026-12-29T23:59:15Z"
     }
   ],
   "knowledge_relations": []

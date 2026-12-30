@@ -3,56 +3,12 @@ import React, { useState, useEffect } from 'react';
 import { Search, MapPin, Settings as SettingsIcon, X, CloudRain, /* Wind, */ AlertCircle, RefreshCw } from 'lucide-react';
 import { Geolocation } from '@capacitor/geolocation';
 import { LocationData, WeatherData, AppSettings } from './types';
-import { DEFAULT_SETTINGS } from './constants';
 import { fetchWeather, searchLocations } from './services/weather';
+import { loadSettings, loadLastLocation, saveJson, SETTINGS_KEY, LAST_LOCATION_KEY } from './storage';
 import WeatherDashboard from './components/WeatherDashboard';
 import Settings from './components/Settings';
 
-const SETTINGS_KEY = 'meteo_settings';
-const LAST_LOCATION_KEY = 'meteo_last_location';
 const SEARCH_DEBOUNCE_MS = 300;
-
-function loadSettings(): AppSettings {
-  try {
-    const saved = localStorage.getItem(SETTINGS_KEY);
-    if (!saved) return DEFAULT_SETTINGS;
-    const parsed: unknown = JSON.parse(saved);
-    if (typeof parsed !== 'object' || parsed === null) return DEFAULT_SETTINGS;
-    const partial = parsed as Partial<AppSettings>;
-    return {
-      ...DEFAULT_SETTINGS,
-      ...partial,
-      visibleMetrics: { ...DEFAULT_SETTINGS.visibleMetrics, ...partial.visibleMetrics },
-    };
-  } catch (error) {
-    console.error('Could not read saved settings; using defaults.', error);
-    return DEFAULT_SETTINGS;
-  }
-}
-
-function loadLastLocation(): LocationData | null {
-  try {
-    const saved = localStorage.getItem(LAST_LOCATION_KEY);
-    if (!saved) return null;
-    const parsed: unknown = JSON.parse(saved);
-    if (typeof parsed !== 'object' || parsed === null) return null;
-    const loc = parsed as Partial<LocationData>;
-    if (typeof loc.name !== 'string' || typeof loc.latitude !== 'number' || typeof loc.longitude !== 'number') {
-      return null;
-    }
-    return { id: loc.id ?? 0, name: loc.name, latitude: loc.latitude, longitude: loc.longitude, country: loc.country, admin1: loc.admin1 };
-  } catch {
-    return null;
-  }
-}
-
-function saveJson(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.error(`Could not persist ${key}.`, error);
-  }
-}
 
 const errorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;

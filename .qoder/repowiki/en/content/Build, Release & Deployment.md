@@ -1,7 +1,7 @@
 # Build, Release & Deployment
 
 <cite>
-**Referenced Files in This Document**   
+**Referenced Files in This Document**
 - [package.json](file://package.json)
 - [vite.config.ts](file://vite.config.ts)
 - [capacitor.config.ts](file://capacitor.config.ts)
@@ -10,6 +10,8 @@
 - [android/variables.gradle](file://android/variables.gradle)
 - [android/gradle.properties](file://android/gradle.properties)
 - [android/app/src/main/AndroidManifest.xml](file://android/app/src/main/AndroidManifest.xml)
+- [android/app/src/main/res/values/strings.xml](file://android/app/src/main/res/values/strings.xml)
+- [README.md](file://README.md)
 </cite>
 
 ## Table of Contents
@@ -24,9 +26,9 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the Meteo build pipeline: development with Vite, TypeScript checking, production bundle creation, local previewing, Android integration, and release signing. It explains how npm scripts orchestrate Vite and Capacitor, where output artifacts appear, and which configuration controls Android signing and Play Store publication.
+This document describes the Meteo build pipeline: development with Vite, TypeScript checking, production bundle creation, local previewing, Android integration, release signing, and distribution. It explains how npm scripts orchestrate Vite and Capacitor, where output artifacts appear, which Gradle configuration controls Android signing, and how Meteo is distributed to end users.
 
-Meteo is a React application packaged for Android through Capacitor. The frontend is built by Vite into `dist/`, then synchronized into the Android project so Gradle can produce APK or AAB outputs. Only Android platform native behavior required by this app is provided by Capacitor itself; there is no additional backend service dependency inside the repository.
+Meteo is a React application packaged for Android through Capacitor. The frontend is built by Vite into `dist/`, then synchronized into the Android project so Gradle can produce APK or AAB outputs. Only Android platform native behavior required by this app is provided by Capacitor itself; there is no additional backend service dependency inside the repository. Distribution is via GitHub releases rather than Google Play Store (see [Release builds](#release-builds) and [Distribution](#distribution)).
 
 ## Project Structure
 The build pipeline spans two layers:
@@ -179,7 +181,7 @@ sequenceDiagram
 - [package.json:1-37](file://package.json#L1-L37)
 
 ### Android Build Pipeline
-Gradle defines namespace, minimum SDK 24, and current compile/target SDK values from `android/variables.gradle`. Application metadata includes package name `com.meteo.app`, version `1.0`, and version code `1`. Manifest declares launcher activity, internet access, and coarse/fine location permissions.
+Gradle defines the app namespace `com.caldefoc.meteo` and minimum SDK 24, plus current compile/target SDK values sourced from `android/variables.gradle`. Application metadata includes the package ID `com.caldefoc.meteo`, version `1.0`, and version code `1`. The manifest declares the launcher activity, internet access, and coarse/fine location permissions. Android string resources declare `package_name` and `custom_url_scheme` as `com.caldefoc.meteo`.
 
 The release signing block is conditional: if `android/keystore.properties` exists, Gradle loads `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`, and assigns the resulting signing configuration to the release build type. When the file is absent, `signingConfig` becomes `null`, so Gradle still emits release outputs but leaves them unsigned.
 
@@ -204,6 +206,7 @@ flowchart TD
 - [android/variables.gradle:1-16](file://android/variables.gradle#L1-L16)
 - [android/gradle.properties:1-22](file://android/gradle.properties#L1-L22)
 - [android/app/src/main/AndroidManifest.xml:1-44](file://android/app/src/main/AndroidManifest.xml#L1-L44)
+- [android/app/src/main/res/values/strings.xml:1-7](file://android/app/src/main/res/values/strings.xml#L1-L7)
 
 ### Signing Configuration and Keystore Management
 Create a keystore file outside the repository and keep it in secure long-term storage. Then add a corresponding `android/keystore.properties` file beside the Gradle root so that `android/app/build.gradle` can resolve `storeFile`.
@@ -214,12 +217,12 @@ Required properties:
 - `keyAlias`: alias identifying the key used to sign releases.
 - `storeFile`: path to the keystore relative to the Gradle root.
 
-Generate a new keystore with a command similar to `keytool -genkeypair`, then place both files securely. After adding the properties, Gradle will sign release builds instead of producing unsigned artifacts.
+Generate a new keystore with a command similar to `keytool -genkeypair -v -keystore meteo-release.keystore -alias meteo -keyalg RSA -keysize 2048 -validity 10000`, then place both files securely. After adding the properties, Gradle will sign release builds instead of producing unsigned artifacts.
 
 Retention warnings:
 - Back up the keystore file and its passwords permanently.
-- Losing the keystore or changing `keyAlias`, passwords, or keystore contents breaks the ability to publish updates to the same app identity on Google Play Store.
-- Never commit the keystore or its secrets into version control.
+- Losing the keystore or changing `keyAlias`, passwords, or keystore contents breaks the ability to publish future updates to the same app identity.
+- Never commit the keystore or its secrets into version control. Both the keystore and `keystore.properties` are git-ignored.
 
 ```mermaid
 flowchart LR
@@ -235,34 +238,48 @@ flowchart LR
 **Section sources**
 - [android/app/build.gradle:1-74](file://android/app/build.gradle#L1-L74)
 
-### Publishing Outputs and Play Store Considerations
+### Publishing Outputs and Distribution
 The relevant Gradle targets produce these artifacts:
 
 | Target | Primary Output Path(s) | Purpose |
 |---|---:|---|
-| `assembleDebug` | `android/app/build/outputs/apk/debug/...apk` | Installable debug build for testing and ad-hoc distribution. |
+| `assembleDebug` | `android/app/build/outputs/apk/debug/*.apk` | Installable debug build for testing and ad-hoc distribution. |
 | `assembleRelease` | `android/app/build/outputs/apk/release/app-release.apk` when configured; otherwise unsigned release APK | Sideloading or private distribution. Without `keystore.properties`, the release build cannot be signed and will produce unsigned output. |
-| `bundleRelease` | `android/app/build/outputs/bundle/release/app-release.aab` | Uploadable Android App Bundle for Google Play Store when properly signed. |
+| `bundleRelease` | `android/app/build/outputs/bundle/release/app-release.aab` | Uploadable Android App Bundle. For internal/private sharing. |
 
-Application identifiers currently use:
+Application identifiers:
 
-- Package ID: `com.meteo.app`
-- Android namespace: `com.meteo.app`
-- Android label and resource placeholders exist, but app icon resources live under `android/app/src/main/res/`, with launchers referencing mipmap resources.
+| Setting | Value |
+|---|---|
+| Package ID / `applicationId` | `com.caldefoc.meteo` |
+| Android Gradle `namespace` | `com.caldefoc.meteo` |
+| Android `package_name` resource | `com.caldefoc.meteo` |
+| `custom_url_scheme` resource | `com.caldefoc.meteo` |
+| Version name / code | `1.0` / `1` |
 
-Publishing checklist:
-- Confirm release artifacts are signed with the retained keystore before uploading.
-- Decide whether to upload the signed AAB to Play Store and/or distribute the signed APK directly.
-- Add Play Store listing metadata, screenshots, description, privacy policy link, and content rating.
-- Keep `applicationId`, version codes, and signing identity consistent across updates. A change to `applicationId` creates a different app identity.
+The placeholder identifier documented elsewhere (`com.meteo.app`) has been replaced by `com.caldefoc.meteo` in the Android build script, capacitor configuration, application manifests, and instrumented tests. Keep this value constant across all future updates.
 
-Note about deployment flexibility: the web app itself is static after `vite build`, so the produced bundle can be hosted on any static site host. The only Android-side requirement visible here is Capacitor providing the bridge to Android APIs. Geolocation permissions are declared, but actual location behavior depends on runtime permission handling.
+**Distribution:** Meteo does not target Google Play Store. Distribution is via GitHub releases and installed on devices through Obtainium. This means:
+
+- A Play Store listing, screenshots, description, privacy policy, and content rating are not present.
+- Uploading the AAB to the Play Store would register a new unrelated app identity at `com.caldefoc.meteo` unless a dedicated Store listing and signing configuration are set up separately.
+- The Android-side requirement visible in this repo is only Capacitor providing the bridge to Android APIs; the bundled web app itself is static after `vite build` and can be hosted on any static site host. Geolocation permissions are declared, but actual location behavior depends on runtime permission handling.
+
+Release checklist:
+1. Confirm release artifacts are signed with the retained keystore before distributing.
+2. Choose whether to distribute the signed APK directly or share the signed AAB privately.
+3. Add any missing Store-facing metadata only if you later decide to publish to Play Store; otherwise provide description, screenshots, privacy policy, and attribution externally alongside the GitHub release.
+4. Keep `applicationId`, version codes, and signing identity consistent across updates. A change to `applicationId` creates a different app identity and prevents direct upgrades.
+
+Note about deployment flexibility: the web app produced by Vite contains only prebuilt assets, so the bundle can be deployed behind any static site host or web server. The only Android-side requirement shown here is Capacitor's native bridge.
 
 **Section sources**
 - [package.json:1-37](file://package.json#L1-L37)
 - [capacitor.config.ts:1-9](file://capacitor.config.ts#L1-L9)
 - [android/app/build.gradle:1-74](file://android/app/build.gradle#L1-L74)
 - [android/app/src/main/AndroidManifest.xml:1-44](file://android/app/src/main/AndroidManifest.xml#L1-L44)
+- [android/app/src/main/res/values/strings.xml:1-7](file://android/app/src/main/res/values/strings.xml#L1-L7)
+- [README.md:1-109](file://README.md#L1-L109)
 
 ## Dependency Analysis
 Build orchestration flows from npm into TypeScript, Vite, Capacitor, and Gradle.
@@ -278,6 +295,7 @@ graph TB
   AndroidAssets --> GradleApp["android/app/build.gradle"]
   GradleApp --> Variables["android/variables.gradle"]
   GradleApp --> Manifest["AndroidManifest.xml"]
+  GradleApp --> Strings["res/values/strings.xml"]
 ```
 
 **Diagram sources**
@@ -286,6 +304,7 @@ graph TB
 - [android/app/build.gradle:1-74](file://android/app/build.gradle#L1-L74)
 - [android/variables.gradle:1-16](file://android/variables.gradle#L1-L16)
 - [android/app/src/main/AndroidManifest.xml:1-44](file://android/app/src/main/AndroidManifest.xml#L1-L44)
+- [android/app/src/main/res/values/strings.xml:1-7](file://android/app/src/main/res/values/strings.xml#L1-L7)
 
 ## Performance Considerations
 - Prefer incremental type checking and Vite caching during development rather than repeated full clean builds.
@@ -305,11 +324,11 @@ graph TB
 | Assets missing on device | Capacitor did not copy `dist/` before Android build. | Run `npm run android:sync` again, then build. |
 | Geolocation code missing in Android project | Native stubs not regenerated. | Re-run `cap sync android` after installing `@capacitor/geolocation`. |
 | Release artifact cannot be installed on device | Release was built without `keystore.properties`. | Add correctly configured `android/keystore.properties` and rebuild. |
-| Cannot update app on Play Store | New signing key or changed `applicationId`. | Use the original keystore and maintain a constant package ID. |
+| Cannot update app | New signing key or changed `applicationId`. | Use the original keystore and maintain a constant package ID. |
 | Preview shows outdated UI | Preview serves a cached `dist/`. | Rebuild with `npm run build`, then re-run preview. |
 | Gradle slow or out of memory | JVM arguments too small for your machine. | Adjust `org.gradle.jvmargs` in `android/gradle.properties`. |
 
-Important release warning: without `keystore.properties`, `assembleRelease` and `bundleRelease` succeed but produce unsigned artifacts. Google Play Store requires signed bundles with stable credentials, and sideloaded APks must remain signed with the same identity to be upgraded.
+Important release warning: without `keystore.properties`, `assembleRelease` and `bundleRelease` succeed but produce unsigned artifacts. Because Meteo is distributed through GitHub releases rather than Google Play Store, unsigned release APKs remain usable for direct sideloading, while signed artifacts give users verifiable installs. Always sign before public distribution and retain the keystore.
 
 **Section sources**
 - [package.json:1-37](file://package.json#L1-L37)
@@ -318,6 +337,4 @@ Important release warning: without `keystore.properties`, `assembleRelease` and 
 - [android/gradle.properties:1-22](file://android/gradle.properties#L1-L22)
 
 ## Conclusion
-Meteo’s pipeline cleanly separates type checking, Vite bundling, Capacitor synchronization, and Android compilation. For development, prefer `npm run dev` and `npm run typecheck`. For deployment, run `npm run build`, synchronize into Android with `npm run android:sync`, and use Gradle to produce debug or release artifacts. Always generate and retain a keystore, provide `android/keystore.properties` with the four required values, and sign release builds before shipping to users or the Play Store. Treat the keystore as the most valuable credential: lose it, and you cannot publish future updates to the same package identity.
-
-[No sources needed since this section summarizes without analyzing specific files]
+Meteo's pipeline cleanly separates type checking, Vite bundling, Capacitor synchronization, and Android compilation. For development, prefer `npm run dev` and `npm run typecheck`. For deployment, run `npm run build`, synchronize into Android with `npm run android:sync`, and use Gradle to produce debug or release artifacts. Always generate and retain a keystore, provide `android/keystore.properties` with the four required values, and sign release builds before shipping to users. The app uses package ID `com.caldefoc.meteo`; changing it changes the identity and blocks upgrades. Because Meteo is distributed via GitHub releases with Obtainium rather than the Play Store, no Play Store listing, screenshots, or privacy policy are present, but the same signing and identity principles apply: back up the keystore, reuse it for every future update, and never commit it to version control. Treat the keystore as the most valuable credential — lose it, and you cannot publish future updates to the same package identity.
